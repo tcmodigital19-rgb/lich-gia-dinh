@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
 <title>Lịch gia đình</title>
-<meta name="claude:search" content="Ứng dụng lịch gia đình tiếng Việt: xem ngày giờ với đồng hồ số và đồng hồ kim, lịch âm dương với can chi, ngày lễ, và quản lý sinh nhật người thân, lịch khám bệnh, nhắc hẹn. Giống một cuốn lịch vạn niên kết hợp sổ nhắc việc, tông nâu đất và vàng hợp mệnh Thổ. Có lịch tháng, danh sách sắp tới, nút thêm vào Google Lịch, chép tin nhắc hẹn gửi Zalo và lối tắt Bệnh viện Chợ Rẫy. Tra mệnh nạp âm theo năm sinh, tạo hình nền điện thoại và tải lịch .ics cho iPhone.">
+<meta name="claude:search" content="Ứng dụng lịch gia đình tiếng Việt: xem ngày giờ với đồng hồ số và đồng hồ kim, lịch âm dương với can chi, ngày lễ, và quản lý sinh nhật người thân, lịch khám bệnh, nhắc hẹn. Giống một cuốn lịch vạn niên kết hợp sổ nhắc việc, tông nâu đất và vàng hợp mệnh Thổ. Có lịch tháng, danh sách sắp tới, nút thêm vào Google Lịch, chép tin nhắc hẹn gửi Zalo và lối tắt Bệnh viện Chợ Rẫy. Thời tiết hiện tại, theo giờ và 7 ngày theo vị trí. Tra mệnh nạp âm theo năm sinh, tạo hình nền điện thoại và tải lịch .ics cho iPhone.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
@@ -114,6 +114,31 @@ input,select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px
 .steps{margin:6px 0 0;padding-left:20px;font-size:15px}.steps li{margin-bottom:4px}
 .wpbox{background:var(--card);border-radius:20px;padding:14px;width:min(420px,100%);max-height:94vh;overflow:auto;display:grid;gap:10px}
 .wpbox img{width:100%;max-height:62vh;object-fit:contain;border-radius:14px;background:#000}
+.wx{margin-bottom:20px;background:linear-gradient(150deg,light-dark(#fff6e2,#2a1f12),var(--card));}
+.wxtop{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.wxplace{font-weight:700;font-size:17px}
+.wxmain{display:flex;align-items:center;gap:10px}
+.wxt{font-size:clamp(56px,14vw,84px);font-weight:800;line-height:1;color:var(--pri)}
+:root[data-theme=dark] .wxt{color:var(--gold)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .wxt{color:var(--gold)}}
+.wxico svg{width:72px;height:72px;display:block}
+.wxdesc{color:var(--mute);font-weight:600}
+.wxstats{display:grid;grid-template-columns:repeat(2,minmax(0,auto));gap:4px 16px;margin:0;font-size:15px}
+.wxstats dt{color:var(--mute)}.wxstats dd{margin:0;font-weight:700}
+.wxbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 4px}
+.wxbtns button{min-height:40px}
+.wxsearch{margin:8px 0}.wxres{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.wxres button{background:var(--soft);color:var(--ink);text-align:start;font-weight:500}
+.wxh{font-size:15px;margin:14px 0 6px;color:var(--mute)}
+.wxrow{display:flex;gap:8px;padding-bottom:4px}
+.wxrow div{flex:none;width:64px;text-align:center;background:var(--soft);border-radius:12px;padding:8px 2px;font-size:13px}
+.wxrow b{display:block;font-size:16px}.wxrow svg{width:30px;height:30px}
+.wxrow .rp{color:#2f6fd0;font-weight:600}
+.wxdays{display:flex;flex-direction:column;gap:6px}
+.wxday{display:grid;grid-template-columns:5.5em 34px minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:15px}
+.wxday svg{width:30px;height:30px}
+.wxbar{position:relative;height:8px;border-radius:4px;background:var(--soft)}
+.wxbar i{position:absolute;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,#e5b62f,#c0392b)}
+.wxday .lo{color:var(--mute)}.wxday .rp{color:#2f6fd0;font-size:13px;font-weight:600;text-align:end}
 .status{font-size:13px;color:var(--mute);margin-top:12px}
 @media(max-width:820px){.top,.grid{grid-template-columns:minmax(0,1fr)}.cell{min-height:54px;padding:4px}.cell .s{font-size:16px}.cell .l{font-size:12px}}
 @media(prefers-reduced-motion:no-preference){.cell{transition:transform .1s}.cell:active{transform:scale(.96)}}
@@ -151,7 +176,6 @@ input,select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px
    <div id="hCanChi" class="sub"></div>
    <div id="hNext" class="sub" style="margin-top:6px"></div>
    <div class="weather">
-    <a href="https://www.nchmf.gov.vn/kttv/" target="_blank" rel="noopener">Thời tiết: Trung tâm Dự báo KTTV</a>
     <a href="https://www.windy.com/?16.0,107.0,6" target="_blank" rel="noopener">Bản đồ mưa gió</a>
     <a href="https://choray.vn" target="_blank" rel="noopener">Bệnh viện Chợ Rẫy</a>
     <a href="https://zalo.me" target="_blank" rel="noopener">Mở Zalo</a>
@@ -161,6 +185,30 @@ input,select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px
 </header>
 
 <main class="wrap">
+ <section class="card wx" id="wx">
+  <div class="wxtop">
+   <div class="wxnow">
+    <div class="wxplace"><span id="wxPlace">Đang tìm vị trí…</span></div>
+    <div class="wxmain"><span id="wxIco" class="wxico"></span><span class="wxt" id="wxTemp">--°</span></div>
+    <div class="wxdesc" id="wxDesc">Đang tải thời tiết…</div>
+   </div>
+   <dl class="wxstats" id="wxStats"></dl>
+  </div>
+  <div class="wxbtns">
+   <button class="ghost" id="wxGps">Vị trí của tôi</button>
+   <button class="ghost" id="wxPick">Đổi nơi</button>
+   <span class="hint" id="wxUpd"></span>
+  </div>
+  <div id="wxSearch" class="wxsearch" hidden>
+   <label>Tìm thành phố, tỉnh, xã<input id="wxQ" placeholder="Ví dụ: Phan Thiết, Quận 5, Đà Lạt" autocomplete="off"></label>
+   <div id="wxRes" class="wxres"></div>
+  </div>
+  <h3 class="wxh">Theo giờ</h3>
+  <div class="scroll wxrow" id="wxHours"></div>
+  <h3 class="wxh">7 ngày tới</h3>
+  <div class="wxdays" id="wxDays"></div>
+  <p class="hint">Nguồn: Open-Meteo. Tự cập nhật mỗi 30 phút.</p>
+ </section>
  <div class="grid">
   <section class="card">
    <div class="mhead">
@@ -616,6 +664,62 @@ $("rsIn").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)re
  if(j.me&&j.me.date&&!ME.date){ME=j.me;localStorage.setItem("lichgd.me",JSON.stringify(ME))}
  if(j.patient&&!patient())localStorage.setItem("lichgd.patient",j.patient);
  renderAll();toast("Đã khôi phục "+j.events.length+" mục.")}catch(err){toast("Tệp sao lưu không hợp lệ.",true)}e.target.value=""});
+
+/* ===== Thời tiết (Open-Meteo) + vị trí ===== */
+const WXK="lichgd.wx.place",WXC="lichgd.wx.cache";
+const WCODE={0:"Trời quang",1:"Ít mây",2:"Có mây",3:"Nhiều mây",45:"Sương mù",48:"Sương mù",51:"Mưa phùn nhẹ",53:"Mưa phùn",55:"Mưa phùn dày",56:"Mưa phùn lạnh",57:"Mưa phùn lạnh",61:"Mưa nhỏ",63:"Mưa vừa",65:"Mưa to",66:"Mưa lạnh",67:"Mưa lạnh",71:"Tuyết nhẹ",73:"Tuyết",75:"Tuyết dày",77:"Tuyết",80:"Mưa rào nhẹ",81:"Mưa rào",82:"Mưa rào rất to",85:"Tuyết",86:"Tuyết",95:"Dông",96:"Dông, mưa đá",99:"Dông, mưa đá"};
+function wcat(c){return c<=1?"sun":c==2?"part":c==3?"cloud":c<=48?"fog":c>=95?"storm":(c>=71&&c<=77)||c>=85?"cloud":"rain"}
+function ico(c,day=1){const k=wcat(c),sun=day?'<circle cx="24" cy="24" r="9" fill="#f2b632"/><g stroke="#f2b632" stroke-width="3" stroke-linecap="round">'+[0,45,90,135,180,225,270,315].map(a=>{const r=a*PI/180;return'<line x1="'+(24+14*Math.cos(r))+'" y1="'+(24+14*Math.sin(r))+'" x2="'+(24+19*Math.cos(r))+'" y2="'+(24+19*Math.sin(r))+'"/>'}).join("")+"</g>":'<path d="M30 10a14 14 0 1 0 10 22 11 11 0 0 1-10-22z" fill="#e8c46a"/>';
+ const cl=(x,y,f)=>'<path d="M'+(x+6)+" "+(y+14)+"h22a7 7 0 0 0 0-14 10 10 0 0 0-19-2 7 7 0 0 0-3 16z\" fill=\""+f+'"/>';
+ let g=k=="sun"?sun:k=="part"?'<g transform="translate(8,-4) scale(.8)">'+sun+"</g>"+cl(6,22,"#d9d4cc"):k=="cloud"?cl(6,14,"#b9b3aa"):k=="fog"?cl(6,8,"#c9c4bb")+'<g stroke="#a9a39a" stroke-width="3" stroke-linecap="round"><line x1="8" y1="32" x2="40" y2="32"/><line x1="12" y1="39" x2="36" y2="39"/></g>':k=="storm"?cl(6,6,"#8d8a86")+'<path d="M24 26l-6 10h6l-3 9 9-13h-6l3-6z" fill="#f2b632"/>':cl(6,6,"#a7b3c2")+'<g stroke="#2f6fd0" stroke-width="3" stroke-linecap="round"><line x1="16" y1="28" x2="13" y2="36"/><line x1="25" y1="28" x2="22" y2="36"/><line x1="34" y1="28" x2="31" y2="36"/></g>';
+ return '<svg viewBox="0 0 48 48" aria-hidden="true">'+g+"</svg>"}
+let place=null;try{place=JSON.parse(localStorage.getItem(WXK)||"null")}catch(e){}
+function setPlace(p){place=p;try{localStorage.setItem(WXK,JSON.stringify(p))}catch(e){}loadWx()}
+async function revName(lat,lon){
+ try{const r=await fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude="+lat+"&longitude="+lon+"&localityLanguage=vi");const j=await r.json();
+  return [j.locality||j.city,j.principalSubdivision].filter(Boolean).filter((v,i,a)=>a.indexOf(v)==i).join(", ")||"Vị trí của bạn"}catch(e){return"Vị trí của bạn"}
+}
+function gps(){
+ if(!navigator.geolocation){$("wxPlace").textContent="Máy không hỗ trợ định vị — bấm “Đổi nơi”.";return}
+ $("wxPlace").textContent="Đang lấy vị trí…";
+ navigator.geolocation.getCurrentPosition(async pos=>{const lat=+pos.coords.latitude.toFixed(4),lon=+pos.coords.longitude.toFixed(4);setPlace({lat,lon,name:"Vị trí của bạn",gps:1});const n=await revName(lat,lon);if(place&&place.lat==lat&&place.lon==lon){place.name=n;try{localStorage.setItem(WXK,JSON.stringify(place))}catch(e){}$("wxPlace").textContent="📍 "+n}},
+  err=>{$("wxPlace").textContent=err.code==1?"Chưa cho phép vị trí — bấm “Đổi nơi” hoặc bật trong Cài đặt → Quyền riêng tư → Dịch vụ định vị → Safari.":"Không lấy được vị trí — bấm “Đổi nơi”.";if(!place)setPlace({lat:10.7769,lon:106.7009,name:"TP. Hồ Chí Minh"})},
+  {enableHighAccuracy:false,timeout:15000,maximumAge:600000});
+}
+function renderWx(j){
+ const c=j.current,d=j.daily,h=j.hourly,now=new Date();
+ $("wxPlace").textContent=(place.gps?"📍 ":"")+place.name;
+ $("wxTemp").textContent=Math.round(c.temperature_2m)+"°";
+ $("wxIco").innerHTML=ico(c.weather_code,c.is_day);
+ $("wxDesc").textContent=(WCODE[c.weather_code]||"")+" · cao "+Math.round(d.temperature_2m_max[0])+"° / thấp "+Math.round(d.temperature_2m_min[0])+"°";
+ const t=s=>s.slice(11,16);
+ const st=[["Cảm giác như",Math.round(c.apparent_temperature)+"°C"],["Độ ẩm",c.relative_humidity_2m+"%"],["Gió",Math.round(c.wind_speed_10m)+" km/h"],["Khả năng mưa",(d.precipitation_probability_max[0]??"–")+"%"],["Chỉ số UV",d.uv_index_max[0]!=null?Math.round(d.uv_index_max[0]):"–"],["Mặt trời mọc / lặn",t(d.sunrise[0])+" / "+t(d.sunset[0])]];
+ $("wxStats").innerHTML=st.map(([a,b])=>"<dt>"+a+"</dt><dd>"+esc(b)+"</dd>").join("");
+ const i0=Math.max(0,h.time.findIndex(x=>new Date(x)>=new Date(now.getTime()-36e5)));
+ $("wxHours").innerHTML=h.time.slice(i0,i0+24).map((x,k)=>{const i=i0+k,hr=+x.slice(11,13);return "<div>"+(k==0?"Bây giờ":hr+"h")+ico(h.weather_code[i],hr>=6&&hr<18)+"<b>"+Math.round(h.temperature_2m[i])+"°</b>"+'<span class="rp">'+(h.precipitation_probability[i]??0)+"%</span></div>"}).join("");
+ const lo=Math.min(...d.temperature_2m_min),hi=Math.max(...d.temperature_2m_max),span=Math.max(1,hi-lo);
+ $("wxDays").innerHTML=d.time.map((x,i)=>{const dt=parseYmd(x),a=(d.temperature_2m_min[i]-lo)/span*100,b=(d.temperature_2m_max[i]-lo)/span*100;
+  return '<div class="wxday"><span>'+(i==0?"Hôm nay":["CN","T2","T3","T4","T5","T6","T7"][dt.getDay()]+" "+dt.getDate()+"/"+(dt.getMonth()+1))+"</span>"+ico(d.weather_code[i])+'<span style="display:grid;grid-template-columns:2.2em minmax(0,1fr) 2.2em;gap:6px;align-items:center"><span class="lo">'+Math.round(d.temperature_2m_min[i])+'°</span><span class="wxbar"><i style="left:'+a+"%;right:"+(100-b)+'%"></i></span><b>'+Math.round(d.temperature_2m_max[i])+'°</b></span><span class="rp">'+(d.precipitation_probability_max[i]??0)+"%</span></div>"}).join("");
+}
+async function loadWx(){
+ if(!place){gps();return}
+ $("wxPlace").textContent=(place.gps?"📍 ":"")+place.name;
+ const u="https://api.open-meteo.com/v1/forecast?latitude="+place.lat+"&longitude="+place.lon+"&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunrise,sunset&timezone=auto&forecast_days=7";
+ try{const r=await fetch(u);if(!r.ok)throw 0;const j=await r.json();renderWx(j);$("wxUpd").textContent="Cập nhật "+pad(new Date().getHours())+":"+pad(new Date().getMinutes());try{localStorage.setItem(WXC,JSON.stringify({at:Date.now(),place,j}))}catch(e){}}
+ catch(e){let c=null;try{c=JSON.parse(localStorage.getItem(WXC)||"null")}catch(_){}
+  if(c&&c.place&&c.place.lat==place.lat){renderWx(c.j);const d=new Date(c.at);$("wxUpd").textContent="Mất mạng — dữ liệu lúc "+pad(d.getHours())+":"+pad(d.getMinutes())}
+  else $("wxDesc").textContent="Chưa tải được thời tiết. Kiểm tra kết nối mạng."}
+}
+$("wxGps").addEventListener("click",gps);
+$("wxPick").addEventListener("click",()=>{const s=$("wxSearch");s.hidden=!s.hidden;if(!s.hidden)$("wxQ").focus()});
+let wxT=null;
+$("wxQ").addEventListener("input",()=>{clearTimeout(wxT);const q=$("wxQ").value.trim();if(q.length<2){$("wxRes").innerHTML="";return}
+ wxT=setTimeout(async()=>{try{const r=await fetch("https://geocoding-api.open-meteo.com/v1/search?count=6&language=vi&name="+encodeURIComponent(q));const j=await r.json();
+  const res=(j.results||[]);$("wxRes").innerHTML=res.length?res.map((x,i)=>'<button data-wx="'+i+'">'+esc([x.name,x.admin1,x.country].filter(Boolean).join(", "))+"</button>").join(""):'<p class="hint">Không tìm thấy. Thử gõ tên tỉnh/thành phố.</p>';
+  $("wxRes").onclick=e=>{const i=e.target.dataset.wx;if(i==null)return;const x=res[+i];setPlace({lat:x.latitude,lon:x.longitude,name:[x.name,x.admin1].filter(Boolean).join(", ")});$("wxSearch").hidden=true;$("wxQ").value="";$("wxRes").innerHTML=""}}
+  catch(e){$("wxRes").innerHTML='<p class="hint">Không tìm được (mất mạng?).</p>'}},350)});
+loadWx();setInterval(loadWx,30*60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadWx()});
 
 /* ===== Zalo: copy a ready-made reminder message ===== */
 function zaloText(ev){
