@@ -262,6 +262,16 @@ input,select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px
     <button class="add" id="wpBtn">Tạo hình nền tháng đang xem</button>
    </div>
    <div>
+    <h3>Hình nền tự đổi mỗi sáng</h3>
+    <p class="hint">Mỗi đêm hệ thống vẽ hình nền mới: ngày âm, thời tiết, lịch tháng có đánh dấu hôm nay. Dùng app Phím tắt để iPhone tự lấy về lúc 6:00.</p>
+    <ol class="steps">
+     <li>Mở <b>Phím tắt</b> → tab <b>Tự động hoá</b> → <b>+</b> → <b>Thời gian trong ngày</b> → 6:00, <b>Hằng ngày</b> → chọn <b>Chạy ngay</b> → Tiếp.</li>
+     <li>Thêm tác vụ <b>Lấy nội dung của URL</b>, dán địa chỉ bên dưới.</li>
+     <li>Thêm tác vụ <b>Đặt ảnh hình nền</b> (iOS 18) → chọn hình nền đang dùng, tắt <b>Hiển thị bản xem trước</b> → Xong.</li>
+    </ol>
+    <div class="row" style="margin-top:8px"><button class="add" id="wpUrl">Chép địa chỉ ảnh</button><a class="ghost" style="display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--soft);color:var(--ink);font-weight:600;min-height:44px;text-decoration:none" href="wallpaper/today.png" target="_blank">Xem ảnh hôm nay</a></div>
+   </div>
+   <div>
     <h3>Báo thức thật trên iPhone</h3>
     <p class="hint">Tải tất cả lịch (kèm giờ nhắc) thành tệp .ics, mở bằng app Lịch của iPhone. iPhone sẽ tự báo kể cả khi đã tắt app này. Chạy tốt trên iOS 16, 17, 18.</p>
     <button class="add" id="icsBtn">Tải lịch về iPhone (.ics)</button>
@@ -657,6 +667,8 @@ $("wpClose").addEventListener("click",()=>$("wpOv").classList.remove("on"));
 $("wpOv").addEventListener("click",e=>{if(e.target.id=="wpOv")$("wpOv").classList.remove("on")});
 $("wpSave").addEventListener("click",async()=>{if(wpBlob&&await saveFile("hinh-nen-thang-"+(view.getMonth()+1)+"-"+view.getFullYear()+".png",wpBlob))toast("Đã lưu hình nền. Vào Cài đặt → Hình nền để đặt.",true)});
 
+const WPURL="https://raw.githubusercontent.com/tcmodigital19-rgb/lich-gia-dinh/main/wallpaper/today.png";
+$("wpUrl").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(WPURL);toast("Đã chép địa chỉ ảnh. Dán vào tác vụ “Lấy nội dung của URL”.",true)}catch(e){showText(WPURL)}});
 /* ===== Sao lưu ===== */
 $("bkBtn").addEventListener("click",()=>saveFile("lich-gia-dinh-saoluu.json",JSON.stringify({v:1,events,me:ME,patient:patient()},null,1)));
 $("rsIn").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!Array.isArray(j.events))throw 0;
