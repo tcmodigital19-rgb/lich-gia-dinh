@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lịch gia đình">
+<meta name="theme-color" content="#7c4a1e">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<title>Lịch gia đình</title>
+<meta name="claude:search" content="Ứng dụng lịch gia đình tiếng Việt: xem ngày giờ với đồng hồ số và đồng hồ kim, lịch âm dương với can chi, ngày lễ, và quản lý sinh nhật người thân, lịch khám bệnh, nhắc hẹn. Giống một cuốn lịch vạn niên kết hợp sổ nhắc việc, tông nâu đất và vàng hợp mệnh Thổ. Có lịch tháng, danh sách sắp tới, nút thêm vào Google Lịch, chép tin nhắc hẹn gửi Zalo và lối tắt Bệnh viện Chợ Rẫy. Tra mệnh nạp âm theo năm sinh, tạo hình nền điện thoại và tải lịch .ics cho iPhone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf5e9,#15100a);--card:light-dark(#fffdf8,#221a10);--ink:light-dark(#2b1d0e,#f5ecdc);--mute:light-dark(#7a6347,#c8b394);--pri:#7c4a1e;--red:#c0392b;--red2:light-dark(#c0392b,#e8665a);--gold:#f2b632;--line:light-dark(#eadcc3,#3d2e1b);--soft:light-dark(#f5ead6,#2e2214)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;font-weight:600}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{background:linear-gradient(160deg,#9a6128,#6e4219 60%,#4a2b10);color:#fff;padding:calc(20px + env(safe-area-inset-top)) env(safe-area-inset-right) 26px env(safe-area-inset-left)}
+.top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:center}
+.big{display:flex;gap:18px;align-items:center}
+.day{font-size:clamp(84px,18vw,140px);font-weight:800;line-height:.9;color:var(--gold)}
+.dow{font-size:22px;font-weight:600}
+.clocks{display:flex;align-items:center;gap:12px;margin-top:16px}
+.analog{width:clamp(104px,28vw,160px);height:auto;flex:none}
+.analog .face{fill:#fff;stroke:var(--gold);stroke-width:5}
+.analog line{stroke-linecap:round}
+.analog .hh{stroke:#2b1d0e;stroke-width:7}.analog .hm{stroke:#2b1d0e;stroke-width:4.5}.analog .hs{stroke:#c0392b;stroke-width:2}
+.analog text{font:700 17px "Be Vietnam Pro",sans-serif;fill:#2b1d0e;text-anchor:middle;dominant-baseline:central}
+.digital{background:#0004;border-radius:16px;padding:10px 14px;flex:1;max-width:340px}
+.clock{font-size:clamp(36px,9vw,68px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:#fff}
+.clock .sec{font-size:.45em;color:var(--gold);margin-left:6px}
+.sub{opacity:.88;font-size:15px}
+.lunar{background:#fff1;border:1px solid #fff3;border-radius:18px;padding:16px 18px}
+.lunar b{font-size:30px;color:var(--gold);display:block;line-height:1.1}
+.weather{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.weather a{color:#fff;background:#0003;border-radius:10px;padding:8px 12px;text-decoration:none;font-size:14px}
+main{padding:20px 0 calc(60px + env(safe-area-inset-bottom))}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.mhead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.mhead h2{flex:1;margin:0;font-size:24px;line-height:1.1}
+.nav{background:var(--soft);color:var(--ink);padding:0;width:44px;font-size:20px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wd{text-align:center;font-size:13px;color:var(--mute);font-weight:600;padding:4px 0}
+.cell{background:var(--soft);border:2px solid transparent;border-radius:12px;min-height:64px;padding:5px 6px;text-align:start;display:flex;flex-direction:column;color:var(--ink);font-weight:500}
+.cell .s{font-size:18px;font-weight:700;line-height:1.1}
+.cell .l{font-size:13px;color:var(--mute)}
+.cell .l.first{color:var(--red2);font-weight:700}
+.cell.out{opacity:.35}
+.cell.sun .s{color:var(--red2)}
+.cell.today{background:var(--pri);color:#fff}.cell.today .l,.cell.today .s{color:#fff}
+.cell.sel{border-color:var(--gold)}
+.dots{display:flex;gap:3px;margin-top:auto;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%}
+.t-bday{background:#e0418a}.t-kham{background:#8e44ad}.t-hen{background:#e8a317}.t-le{background:var(--red2)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin-top:10px}
+.legend span{display:flex;align-items:center;gap:6px}
+.detail{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.detail h3{margin:0 0 2px;font-size:19px}
+.add{background:var(--pri);color:#fff}
+.ghost{background:var(--soft);color:var(--ink)}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px}
+.tabs button{flex:none;background:var(--soft);color:var(--ink);font-weight:500;min-height:40px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.list{display:flex;flex-direction:column;gap:10px}
+.ev{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;padding:12px;border-radius:14px;background:var(--soft);align-items:start}
+.when{text-align:center;border-radius:12px;padding:6px 0;color:#fff;font-weight:800;line-height:1.1}
+.when small{display:block;font-size:12px;font-weight:600;opacity:.9}
+.when b{font-size:22px}
+.ev h4{margin:0;font-size:17px;line-height:1.3}
+.ev p{margin:2px 0;font-size:14px;color:var(--mute)}
+.ev .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ev .acts button,.ev .acts a{min-height:36px;font-size:14px;padding:0 12px;border-radius:10px;background:var(--card);color:var(--ink);border:1px solid var(--line);text-decoration:none;display:inline flex;align-items:center;font-weight:600}
+.soon{color:var(--red2);font-weight:700}
+.empty{color:var(--mute);padding:14px;text-align:center;border:2px dashed var(--line);border-radius:14px}
+.ov{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.ov.on{display:flex}
+form{background:var(--card);border-radius:20px;padding:18px;width:min(520px,100%);max-height:92vh;overflow:auto;display:grid;gap:10px}
+form h2{margin:0;font-size:24px}
+label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mute)}
+input,select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;background:var(--soft);color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--pri);color:#fff}
+.hint{font-size:13px;color:var(--mute);margin:0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:20;display:flex;flex-direction:column;gap:8px;width:min(480px,calc(100% - 32px))}
+.toast div{background:var(--ink);color:var(--bg);padding:14px 16px;border-radius:14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px #0004}
+.toast div span{flex:1}
+.toast button{background:var(--gold);color:#2b1d0e;min-height:38px}
+.wide{margin-top:20px}
+.mlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.pf{background:var(--soft);border-radius:16px;padding:14px}
+.pf .nm{font-weight:700;font-size:17px}
+.pf .na{font-size:26px;font-weight:800;color:var(--red2);line-height:1.15;margin-top:4px}
+.pf .gl{color:var(--mute);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px}
+.pf dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;margin:6px 0 0;font-size:14px}
+.pf dt{color:var(--mute)}.pf dd{margin:0}
+.sw{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #0003;vertical-align:-1px;margin-right:3px}
+.quick{margin-top:14px}.quick summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.tools h3{margin:0 0 4px;font-size:18px}.tools .hint{margin-bottom:10px}
+.steps{margin:6px 0 0;padding-left:20px;font-size:15px}.steps li{margin-bottom:4px}
+.wpbox{background:var(--card);border-radius:20px;padding:14px;width:min(420px,100%);max-height:94vh;overflow:auto;display:grid;gap:10px}
+.wpbox img{width:100%;max-height:62vh;object-fit:contain;border-radius:14px;background:#000}
+.status{font-size:13px;color:var(--mute);margin-top:12px}
+@media(max-width:820px){.top,.grid{grid-template-columns:minmax(0,1fr)}.cell{min-height:54px;padding:4px}.cell .s{font-size:16px}.cell .l{font-size:12px}}
+@media(prefers-reduced-motion:no-preference){.cell{transition:transform .1s}.cell:active{transform:scale(.96)}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap top">
+  <div>
+   <div class="big">
+    <div class="day" id="hDay">–</div>
+    <div>
+     <div class="dow" id="hDow">Đang tải…</div>
+     <div class="sub" id="hMonth"></div>
+    </div>
+   </div>
+   <div class="clocks">
+    <svg class="analog" viewBox="0 0 200 200" role="img" aria-label="Đồng hồ kim">
+     <circle cx="100" cy="100" r="96" class="face"/>
+     <g id="ticks"></g>
+     <line id="hH" x1="100" y1="112" x2="100" y2="52" class="hh"/>
+     <line id="hM" x1="100" y1="116" x2="100" y2="28" class="hm"/>
+     <line id="hS" x1="100" y1="124" x2="100" y2="18" class="hs"/>
+     <circle cx="100" cy="100" r="6" fill="#c0392b"/><circle cx="100" cy="100" r="2.5" fill="#fff"/>
+    </svg>
+    <div class="digital">
+     <div class="clock"><span id="hHM">--:--</span><span class="sec" id="hSec">--</span></div>
+     <div class="sub" id="hGio"></div>
+    </div>
+   </div>
+  </div>
+  <div class="lunar">
+   <div class="sub">Âm lịch hôm nay</div>
+   <b id="hLunar">–</b>
+   <div id="hCanChi" class="sub"></div>
+   <div id="hNext" class="sub" style="margin-top:6px"></div>
+   <div class="weather">
+    <a href="https://www.nchmf.gov.vn/kttv/" target="_blank" rel="noopener">Thời tiết: Trung tâm Dự báo KTTV</a>
+    <a href="https://www.windy.com/?16.0,107.0,6" target="_blank" rel="noopener">Bản đồ mưa gió</a>
+    <a href="https://choray.vn" target="_blank" rel="noopener">Bệnh viện Chợ Rẫy</a>
+    <a href="https://zalo.me" target="_blank" rel="noopener">Mở Zalo</a>
+   </div>
+  </div>
+ </div>
+</header>
+
+<main class="wrap">
+ <div class="grid">
+  <section class="card">
+   <div class="mhead">
+    <button class="nav" id="prev" aria-label="Tháng trước">‹</button>
+    <h2 id="mTitle">Tháng</h2>
+    <button class="ghost" id="todayBtn">Hôm nay</button>
+    <button class="nav" id="next" aria-label="Tháng sau">›</button>
+   </div>
+   <div class="cal" id="cal"></div>
+   <div class="legend">
+    <span><i class="dot t-bday"></i>Sinh nhật</span>
+    <span><i class="dot t-kham"></i>Khám bệnh</span>
+    <span><i class="dot t-hen"></i>Nhắc hẹn</span>
+    <span><i class="dot t-le"></i>Ngày lễ</span>
+   </div>
+   <div class="detail" id="detail"></div>
+  </section>
+
+  <section class="card">
+   <div class="mhead">
+    <h2>Sắp tới</h2>
+    <button class="add" id="addBtn">+ Thêm</button>
+   </div>
+   <div class="tabs" id="tabs">
+    <button data-f="all" aria-pressed="true">Tất cả</button>
+    <button data-f="bday" aria-pressed="false">Sinh nhật</button>
+    <button data-f="kham" aria-pressed="false">Khám bệnh</button>
+    <button data-f="hen" aria-pressed="false">Nhắc hẹn</button>
+   </div>
+   <div class="list" id="list"></div>
+   <p class="status" id="status">Đang kết nối nơi lưu dữ liệu…</p>
+  </section>
+ </div>
+
+ <section class="card wide">
+  <div class="mhead"><h2>Tuổi &amp; mệnh</h2></div>
+  <div class="mlist" id="menhList"></div>
+  <details class="quick">
+   <summary>Tra nhanh mệnh cho ngày sinh khác</summary>
+   <div class="row" style="margin-top:10px"><label>Ngày sinh (dương lịch)<input type="date" id="qDate"></label><label>Giới tính<select id="qGen"><option value="">Không rõ</option><option value="nam">Nam</option><option value="nu">Nữ</option></select></label></div>
+   <div id="qOut" class="mlist" style="margin-top:10px"></div>
+  </details>
+ </section>
+
+ <section class="card wide">
+  <div class="mhead"><h2>Hình nền &amp; cài lên iPhone</h2></div>
+  <div class="tools">
+   <div>
+    <h3>Hình nền điện thoại</h3>
+    <p class="hint">Lịch tháng âm – dương, ngày lễ, các lịch hẹn trong tháng và mệnh của bạn. Phần trên để trống cho đồng hồ màn hình khoá. Kích thước 1290×2796, vừa khít iPhone 15 Pro Max (iOS 16–18 đều dùng được).</p>
+    <button class="add" id="wpBtn">Tạo hình nền tháng đang xem</button>
+   </div>
+   <div>
+    <h3>Báo thức thật trên iPhone</h3>
+    <p class="hint">Tải tất cả lịch (kèm giờ nhắc) thành tệp .ics, mở bằng app Lịch của iPhone. iPhone sẽ tự báo kể cả khi đã tắt app này. Chạy tốt trên iOS 16, 17, 18.</p>
+    <button class="add" id="icsBtn">Tải lịch về iPhone (.ics)</button>
+   </div>
+   <div>
+    <h3>Sao lưu dữ liệu</h3>
+    <p class="hint">Dữ liệu chỉ nằm trên iPhone này. Thỉnh thoảng sao lưu ra tệp để không mất khi đổi máy.</p>
+    <div class="row"><button class="ghost" id="bkBtn">Sao lưu (.json)</button><label class="ghost" style="display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--soft);color:var(--ink);font-weight:600;min-height:44px;cursor:pointer">Khôi phục<input type="file" id="rsIn" accept=".json,application/json" hidden></label></div>
+   </div>
+   <div>
+    <h3>Tạo app riêng ngoài màn hình chính</h3>
+    <ol class="steps">
+     <li>Mở link app này bằng <b>Safari</b>.</li>
+     <li>Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên) ở thanh dưới.</li>
+     <li>Kéo xuống, chọn <b>Thêm vào MH chính</b>.</li>
+     <li>Đặt tên <b>Lịch gia đình</b> → <b>Thêm</b>. Biểu tượng hiện ngoài màn hình như một app.</li>
+    </ol>
+   </div>
+  </div>
+ </section>
+</main>
+
+<div class="ov" id="wpOv">
+ <div class="wpbox">
+  <img id="wpImg" alt="Xem trước hình nền">
+  <p class="hint" id="wpHint">Chạm giữ vào ảnh → “Lưu vào Ảnh”. Sau đó vào Cài đặt → Hình nền → Thêm hình nền mới → Ảnh.</p>
+  <div class="row"><button class="ghost" id="wpClose">Đóng</button><button class="add" id="wpSave">Lưu ảnh</button></div>
+ </div>
+</div>
+
+<div class="ov" id="ov">
+ <form id="f">
+  <h2 id="fTitle">Thêm sự kiện</h2>
+  <div class="seg" id="typeSeg">
+   <button type="button" data-t="bday">Sinh nhật</button>
+   <button type="button" data-t="kham">Khám bệnh</button>
+   <button type="button" data-t="hen">Nhắc hẹn</button>
+  </div>
+  <label>Tiêu đề<input id="fTi" required maxlength="120"></label>
+  <label id="lPer">Người<input id="fPer" maxlength="80"></label>
+  <label id="lGen">Giới tính (để tính cung mệnh)<select id="fGen"><option value="">Không rõ</option><option value="nam">Nam</option><option value="nu">Nữ</option></select></label>
+  <div class="seg" id="calSeg">
+   <button type="button" data-c="duong">Ngày dương lịch</button>
+   <button type="button" data-c="am">Ngày âm lịch</button>
+  </div>
+  <div class="row" id="solarRow"><label>Ngày<input type="date" id="fDate"></label><label id="lTime">Giờ<input type="time" id="fTime"></label></div>
+  <div class="row" id="lunarRow"><label>Ngày âm<input type="number" id="fLd" min="1" max="30"></label><label>Tháng âm<input type="number" id="fLm" min="1" max="12"></label><label>Năm sinh (tuỳ chọn)<input type="number" id="fLy" min="1900" max="2100"></label></div>
+  <label id="lPlace">Nơi khám / địa điểm<input id="fPlace" maxlength="120"></label>
+  <div class="seg" id="placeSeg"><button type="button" id="crBtn">Bệnh viện Chợ Rẫy</button><button type="button" id="clrPlace">Nơi khác</button></div>
+  <label>Nhắc trước<select id="fRem"><option value="0">Đúng giờ</option><option value="15">15 phút</option><option value="60">1 giờ</option><option value="180">3 giờ</option><option value="1440">1 ngày</option><option value="4320">3 ngày</option></select></label>
+  <label>Ghi chú<textarea id="fNote" rows="2" maxlength="500"></textarea></label>
+  <p class="hint" id="fHint"></p>
+  <div class="row"><button type="button" class="ghost" id="fCancel">Huỷ</button><button class="add" type="submit">Lưu</button></div>
+ </form>
+</div>
+
+<div class="toast" id="toast" aria-live="polite"></div>
+
+<script>
+{
+/* ===== Âm lịch (thuật toán Hồ Ngọc Đức, múi giờ +7) ===== */
+const INT=Math.floor,PI=Math.PI,TZ=7;
+function jdFromDate(dd,mm,yy){const a=INT((14-mm)/12),y=yy+4800-a,m=mm+12*a-3;let jd=dd+INT((153*m+2)/5)+365*y+INT(y/4)-INT(y/100)+INT(y/400)-32045;if(jd<2299161)jd=dd+INT((153*m+2)/5)+365*y+INT(y/4)-32083;return jd}
+function jdToDate(jd){let a,b,c;if(jd>2299160){a=jd+32044;b=INT((4*a+3)/146097);c=a-INT((b*146097)/4)}else{b=0;c=jd+32082}const d=INT((4*c+3)/1461),e=c-INT((1461*d)/4),m=INT((5*e+2)/153);return[e-INT((153*m+2)/5)+1,m+3-12*INT(m/10),b*100+d-4800+INT(m/10)]}
+function newMoon(k){const T=k/1236.85,T2=T*T,T3=T2*T,dr=PI/180;let Jd1=2415020.75933+29.53058868*k+0.0001178*T2-0.000000155*T3;Jd1+=0.00033*Math.sin((166.56+132.87*T-0.009173*T2)*dr);const M=359.2242+29.10535608*k-0.0000333*T2-0.00000347*T3,Mpr=306.0253+385.81691806*k+0.0107306*T2+0.00001236*T3,F=21.2964+390.67050646*k-0.0016528*T2-0.00000239*T3;let C1=(0.1734-0.000393*T)*Math.sin(M*dr)+0.0021*Math.sin(2*dr*M);C1-=0.4068*Math.sin(Mpr*dr)+0.0161*Math.sin(dr*2*Mpr);C1-=0.0004*Math.sin(dr*3*Mpr);C1+=0.0104*Math.sin(dr*2*F)-0.0051*Math.sin(dr*(M+Mpr));C1-=0.0074*Math.sin(dr*(M-Mpr))+0.0004*Math.sin(dr*(2*F+M));C1-=0.0004*Math.sin(dr*(2*F-M))-0.0006*Math.sin(dr*(2*F+Mpr));C1+=0.0010*Math.sin(dr*(2*F-Mpr))+0.0005*Math.sin(dr*(2*Mpr+M));const dt=T<-11?0.001+0.000839*T+0.0002261*T2-0.00000845*T3-0.000000081*T*T3:-0.000278+0.000265*T+0.000262*T2;return Jd1+C1-dt}
+function sunLong(jdn){const T=(jdn-2451545.0)/36525,T2=T*T,dr=PI/180,M=357.52910+35999.05030*T-0.0001559*T2-0.00000048*T*T2,L0=280.46645+36000.76983*T+0.0003032*T2;let DL=(1.914600-0.004817*T-0.000014*T2)*Math.sin(dr*M);DL+=(0.019993-0.000101*T)*Math.sin(dr*2*M)+0.000290*Math.sin(dr*3*M);let L=(L0+DL)*dr;L=L-PI*2*INT(L/(PI*2));return L}
+const getSL=(d)=>INT(sunLong(d-0.5-TZ/24)/PI*6);
+const getNM=(k)=>INT(newMoon(k)+0.5+TZ/24);
+function m11(yy){const off=jdFromDate(31,12,yy)-2415021,k=INT(off/29.530588853);let nm=getNM(k);if(getSL(nm)>=9)nm=getNM(k-1);return nm}
+function leapOff(a11){const k=INT((a11-2415021.076998695)/29.530588853+0.5);let last=0,i=1,arc=getSL(getNM(k+i));do{last=arc;i++;arc=getSL(getNM(k+i))}while(arc!=last&&i<14);return i-1}
+function s2l(dd,mm,yy){const dn=jdFromDate(dd,mm,yy),k=INT((dn-2415021.076998695)/29.530588853);let ms=getNM(k+1);if(ms>dn)ms=getNM(k);let a11=m11(yy),b11=a11,ly;if(a11>=ms){ly=yy;a11=m11(yy-1)}else{ly=yy+1;b11=m11(yy+1)}const ld=dn-ms+1,diff=INT((ms-a11)/29);let leap=0,lm=diff+11;if(b11-a11>365){const lo=leapOff(a11);if(diff>=lo){lm=diff+10;if(diff==lo)leap=1}}if(lm>12)lm-=12;if(lm>=11&&diff<4)ly-=1;return[ld,lm,ly,leap]}
+function l2s(ld,lm,ly,leap){let a11,b11;if(lm<11){a11=m11(ly-1);b11=m11(ly)}else{a11=m11(ly);b11=m11(ly+1)}const k=INT(0.5+(a11-2415021.076998695)/29.530588853);let off=lm-11;if(off<0)off+=12;if(b11-a11>365){const lo=leapOff(a11);let lpm=lo-2;if(lpm<0)lpm+=12;if(leap&&lm!=lpm)return null;if(leap||off>=lo)off+=1}return jdToDate(getNM(k+off)+ld-1)}
+const CAN=["Giáp","Ất","Bính","Đinh","Mậu","Kỷ","Canh","Tân","Nhâm","Quý"],CHI=["Tý","Sửu","Dần","Mão","Thìn","Tỵ","Ngọ","Mùi","Thân","Dậu","Tuất","Hợi"];
+const yearCC=y=>CAN[(y+6)%10]+" "+CHI[(y+8)%12];
+const dayCC=(d,m,y)=>{const jd=jdFromDate(d,m,y);return CAN[(jd+9)%10]+" "+CHI[(jd+1)%12]};
+const monthCC=(lm,ly)=>CAN[(ly*12+lm+3)%10]+" "+CHI[(lm+1)%12];
+/* lunar -> Date, falling back to day 29 when month has no 30th */
+function lunarToDate(ld,lm,ly){let r=l2s(ld,lm,ly,0);if(r&&ld==30){const back=s2l(r[0],r[1],r[2]);if(back[1]!=lm)r=l2s(29,lm,ly,0)}return r?new Date(r[2],r[1]-1,r[0]):null}
+
+/* ===== Helpers ===== */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DOW=["Chủ nhật","Thứ hai","Thứ ba","Thứ tư","Thứ năm","Thứ sáu","Thứ bảy"];
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parseYmd=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const startOfDay=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+const TYPE={bday:"Sinh nhật",kham:"Khám bệnh",hen:"Nhắc hẹn"};
+const COLOR={bday:"#e0418a",kham:"#8e44ad",hen:"#e8a317"};
+
+const HOLI_S={"1-1":"Tết Dương lịch","14-2":"Lễ Tình nhân","8-3":"Quốc tế Phụ nữ","30-4":"Giải phóng miền Nam","1-5":"Quốc tế Lao động","1-6":"Quốc tế Thiếu nhi","2-9":"Quốc khánh","20-10":"Phụ nữ Việt Nam","20-11":"Nhà giáo Việt Nam","24-12":"Lễ Giáng sinh"};
+const HOLI_L={"1-1":"Tết Nguyên đán","2-1":"Mùng 2 Tết","3-1":"Mùng 3 Tết","15-1":"Rằm tháng Giêng","10-3":"Giỗ Tổ Hùng Vương","15-4":"Lễ Phật đản","5-5":"Tết Đoan ngọ","15-7":"Vu Lan","15-8":"Tết Trung thu","23-12":"Ông Công ông Táo"};
+function holidays(d){const s=HOLI_S[d.getDate()+"-"+(d.getMonth()+1)],l=s2l(d.getDate(),d.getMonth()+1,d.getFullYear()),h=[];if(s)h.push(s);const lh=!l[3]&&HOLI_L[l[0]+"-"+l[1]];if(lh)h.push(lh);return h}
+
+/* ===== Data store: claude db (per user, private) or localStorage ===== */
+let events=[],dbCol=null,db=null;
+const LS="lichgd.events.v1";
+function lsLoad(){try{return JSON.parse(localStorage.getItem(LS)||"[]")}catch(e){return[]}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify(events))}catch(e){}}
+events=lsLoad();
+async function saveEv(ev){
+ const i=events.findIndex(x=>x.id==ev.id);if(i>=0)events[i]=ev;else events.push(ev);lsSave();renderAll();
+ if(dbCol){try{await db.doc(dbCol+"/"+ev.id).set(ev)}catch(e){setStatus("Chưa lưu lên máy chủ được, đã lưu tạm trên máy này.")}}
+}
+async function delEv(id){
+ events=events.filter(x=>x.id!=id);lsSave();renderAll();
+ if(dbCol){try{await db.doc(dbCol+"/"+id).delete()}catch(e){setStatus("Chưa xoá trên máy chủ được.")}}
+}
+const setStatus=t=>{$("status").textContent=t};
+(async()=>{
+ const timer=setTimeout(()=>setStatus("Đang lưu trên máy này (chưa kết nối được nơi lưu chung)."),10000);
+ try{
+  db=await claude.use("db");const user=await claude.use("user");
+  if(!db||!user){clearTimeout(timer);setStatus("Đang lưu trên máy này. Mở trong Claude khi đã đăng nhập để đồng bộ giữa điện thoại và máy tính.");return}
+  const id=await user.id();dbCol="data/users/"+id;
+  db.collection(dbCol).onSnapshot(snap=>{
+   clearTimeout(timer);
+   const remote=snap.docs.map(d=>({...d.data()}));
+   if(!snap.metadata?.fromCache){
+    /* move anything saved only on this device up to the account once */
+    const ids=new Set(remote.map(r=>r.id));
+    lsLoad().filter(x=>!ids.has(x.id)&&!x.synced).forEach(x=>{x.synced=1;db.doc(dbCol+"/"+x.id).set(x).catch(()=>{})});
+   }
+   events=remote.length||!snap.metadata?.fromCache?remote:events;lsSave();renderAll();
+   setStatus("Đã đồng bộ với tài khoản Claude của bạn — mở trên điện thoại sẽ thấy cùng dữ liệu.");
+  },()=>{clearTimeout(timer);setStatus("Đang lưu trên máy này (không kết nối được nơi lưu chung).")});
+ }catch(e){clearTimeout(timer);setStatus("Đang lưu trên máy này.")}
+})();
+
+/* ===== Occurrence logic ===== */
+function nextOcc(ev,from){
+ const today=startOfDay(from);
+ if(ev.type=="bday"){
+  if(ev.cal=="am"){const ly=s2l(today.getDate(),today.getMonth()+1,today.getFullYear())[2];for(const y of[ly-1,ly,ly+1]){const d=lunarToDate(ev.ld,ev.lm,y);if(d&&d>=today)return d}return null}
+  const b=parseYmd(ev.date);for(const y of[today.getFullYear(),today.getFullYear()+1]){const d=new Date(y,b.getMonth(),b.getDate());if(d>=today)return d}return null;
+ }
+ let d=ev.cal=="am"?lunarToDate(ev.ld,ev.lm,ev.ly):parseYmd(ev.date);
+ if(!d)return null;if(ev.time){const[h,m]=ev.time.split(":").map(Number);d.setHours(h,m)}return d;
+}
+function age(ev,occ){if(ev.type!="bday")return"";if(ev.cal=="am"&&ev.ly)return" · tròn "+(s2l(occ.getDate(),occ.getMonth()+1,occ.getFullYear())[2]-ev.ly)+" tuổi (âm)";if(ev.cal!="am"&&ev.date&&ev.withYear){return" · tròn "+(occ.getFullYear()-parseYmd(ev.date).getFullYear())+" tuổi"}return""}
+function onDay(d){const t=startOfDay(d);return events.filter(ev=>{const o=nextOcc(ev,t);return o&&startOfDay(o).getTime()==t.getTime()})}
+function relDays(d){const n=Math.round((startOfDay(d)-startOfDay(new Date()))/864e5);return n==0?"Hôm nay":n==1?"Ngày mai":n<0?(-n)+" ngày trước":"Còn "+n+" ngày"}
+function gcal(ev,occ){
+ const f=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
+ let dates;if(ev.time&&ev.type!="bday"){const e=new Date(occ.getTime()+36e5),g=d=>f(d)+"T"+pad(d.getHours())+pad(d.getMinutes())+"00";dates=g(occ)+"/"+g(e)}else{const e=new Date(occ);e.setDate(e.getDate()+1);dates=f(occ)+"/"+f(e)}
+ const p=new URLSearchParams({action:"TEMPLATE",text:ev.title,dates,details:[ev.person,ev.note].filter(Boolean).join(" — "),location:ev.place||""});
+ if(ev.type=="bday"&&ev.cal!="am")p.set("recur","RRULE:FREQ=YEARLY");
+ return "https://calendar.google.com/calendar/render?"+p.toString();
+}
+
+/* ===== Header ===== */
+function tickHeader(){
+ const n=new Date(),l=s2l(n.getDate(),n.getMonth()+1,n.getFullYear());
+ $("hDay").textContent=n.getDate();$("hDow").textContent=DOW[n.getDay()];
+ $("hMonth").textContent="Tháng "+(n.getMonth()+1)+", "+n.getFullYear();
+ $("hHM").textContent=pad(n.getHours())+":"+pad(n.getMinutes());$("hSec").textContent=pad(n.getSeconds());
+ const hs=n.getHours(),ms=n.getMinutes(),ss=n.getSeconds();
+ $("hH").setAttribute("transform","rotate("+((hs%12)*30+ms*.5)+" 100 100)");
+ $("hM").setAttribute("transform","rotate("+(ms*6+ss*.1)+" 100 100)");
+ $("hS").setAttribute("transform","rotate("+ss*6+" 100 100)");
+ const gi=INT(((hs+1)%24)/2);$("hGio").textContent="Giờ "+CHI[gi]+" ("+pad((gi*2+23)%24)+"h–"+pad((gi*2+1)%24)+"h) · "+(hs<11?"buổi sáng":hs<13?"buổi trưa":hs<18?"buổi chiều":"buổi tối");
+ $("hLunar").textContent="Ngày "+l[0]+" tháng "+l[1]+(l[3]?" (nhuận)":"")+" năm "+yearCC(l[2]);
+ $("hCanChi").textContent="Ngày "+dayCC(n.getDate(),n.getMonth()+1,n.getFullYear())+" · tháng "+monthCC(l[1],l[2])+(holidays(n).length?" · "+holidays(n).join(", "):"");
+}
+
+/* ===== Calendar ===== */
+let view=new Date(),sel=startOfDay(new Date()),filter="all";
+view=new Date(view.getFullYear(),view.getMonth(),1);
+function renderCal(){
+ const y=view.getFullYear(),m=view.getMonth(),first=new Date(y,m,1),shift=(first.getDay()+6)%7,start=new Date(y,m,1-shift),today=startOfDay(new Date());
+ const lFirst=s2l(1,m+1,y);
+ $("mTitle").textContent="Tháng "+(m+1)+"/"+y;
+ let h=["T2","T3","T4","T5","T6","T7","CN"].map(w=>'<div class="wd">'+w+"</div>").join("");
+ const cells=Math.ceil((shift+new Date(y,m+1,0).getDate())/7)*7;
+ for(let i=0;i<cells;i++){
+  const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),l=s2l(d.getDate(),d.getMonth()+1,d.getFullYear());
+  const evs=onDay(d),hol=holidays(d);
+  const cls=["cell",d.getMonth()!=m&&"out",d.getDay()==0&&"sun",d.getTime()==today.getTime()&&"today",d.getTime()==sel.getTime()&&"sel"].filter(Boolean).join(" ");
+  const lt=l[0]==1||i==0?l[0]+"/"+l[1]:l[0];
+  h+='<button class="'+cls+'" data-d="'+ymd(d)+'" aria-label="'+d.getDate()+"/"+(d.getMonth()+1)+", âm "+l[0]+"/"+l[1]+'"><span class="s">'+d.getDate()+'</span><span class="l'+(l[0]==1||l[0]==15?" first":"")+'">'+lt+'</span><span class="dots">'+(hol.length?'<i class="dot t-le"></i>':"")+evs.map(e=>'<i class="dot t-'+e.type+'"></i>').join("")+"</span></button>";
+ }
+ $("cal").innerHTML=h;
+ renderDetail();
+}
+function renderDetail(){
+ const d=sel,l=s2l(d.getDate(),d.getMonth()+1,d.getFullYear()),evs=onDay(d),hol=holidays(d);
+ $("detail").innerHTML='<h3>'+DOW[d.getDay()]+", "+d.getDate()+"/"+(d.getMonth()+1)+"/"+d.getFullYear()+'</h3><p class="hint">Âm lịch: ngày '+l[0]+" tháng "+l[1]+(l[3]?" nhuận":"")+" năm "+yearCC(l[2])+" · ngày "+dayCC(d.getDate(),d.getMonth()+1,d.getFullYear())+(hol.length?' · <b class="soon">'+esc(hol.join(", "))+"</b>":"")+'</p><div class="list" style="margin-top:10px">'+(evs.length?evs.map(e=>evHtml(e,nextOcc(e,d))).join(""):"")+'</div><button class="ghost" style="margin-top:10px" id="addDay">+ Thêm vào ngày này</button>';
+}
+
+/* ===== List ===== */
+function evHtml(ev,occ){
+ const l=s2l(occ.getDate(),occ.getMonth()+1,occ.getFullYear()),n=Math.round((startOfDay(occ)-startOfDay(new Date()))/864e5);
+ const sub=[ev.person&&ev.type!="bday"?"Cho: "+ev.person:"",ev.time&&ev.type!="bday"?"Lúc "+ev.time:"",ev.place?"Tại "+ev.place:""].filter(Boolean).map(esc).join(" · ");
+ return '<div class="ev"><div class="when" style="background:'+COLOR[ev.type]+'"><small>Th '+(occ.getMonth()+1)+'</small><b>'+occ.getDate()+'</b><small>âm '+l[0]+"/"+l[1]+'</small></div><div><h4>'+esc(ev.title)+'</h4><p><span class="'+(n<=3?"soon":"")+'">'+relDays(occ)+"</span> · "+TYPE[ev.type]+(ev.cal=="am"?" (theo lịch âm "+esc(ev.ld+"/"+ev.lm)+")":"")+esc(age(ev,occ))+"</p>"+(sub?"<p>"+sub+"</p>":"")+(ev.note?"<p>"+esc(ev.note)+"</p>":"")+'<div class="acts"><a href="'+esc(gcal(ev,occ))+'" target="_blank" rel="noopener">Thêm vào Google Lịch</a><button data-zalo="'+esc(ev.id)+'">Gửi nhắc qua Zalo</button>'+(/chợ rẫy/i.test(ev.place||"")?'<a href="https://choray.vn" target="_blank" rel="noopener">Trang Chợ Rẫy</a>':"")+'<button data-edit="'+esc(ev.id)+'">Sửa</button><button data-del="'+esc(ev.id)+'">Xoá</button></div></div></div>';
+}
+function renderList(){
+ const now=new Date(),todayS=startOfDay(now);
+ const items=events.filter(e=>filter=="all"||e.type==filter).map(e=>({e,o:nextOcc(e,todayS)})).filter(x=>x.o&&(x.e.type=="bday"||startOfDay(x.o)>=todayS)).sort((a,b)=>a.o-b.o);
+ const past=events.filter(e=>(filter=="all"||e.type==filter)&&e.type!="bday").map(e=>({e,o:nextOcc(e,todayS)})).filter(x=>x.o&&startOfDay(x.o)<todayS).length;
+ $("list").innerHTML=items.length?items.map(x=>evHtml(x.e,x.o)).join("")+(past?'<p class="hint">'+past+" lịch đã qua được ẩn.</p>":""):'<div class="empty">Chưa có mục nào. Bấm “+ Thêm” để ghi sinh nhật người thân, lịch khám bệnh hoặc một cuộc hẹn.</div>';
+ const nx=items[0];$("hNext").textContent=nx?"Sắp tới: "+nx.e.title+" — "+relDays(nx.o).toLowerCase():"";
+}
+function renderAll(){renderCal();renderList();renderMenh()}
+
+/* ===== Form ===== */
+const patient=()=>{try{return localStorage.getItem("lichgd.patient")||""}catch(e){return""}};
+let editing=null,fType="kham",fCal="duong";
+function setSeg(){
+ for(const b of $("typeSeg").children)b.setAttribute("aria-pressed",b.dataset.t==fType);
+ for(const b of $("calSeg").children)b.setAttribute("aria-pressed",b.dataset.c==fCal);
+ $("lunarRow").style.display=fCal=="am"?"":"none";
+ $("lTime").style.display=fType=="bday"?"none":"";
+ $("lPlace").style.display=fType=="bday"?"none":"";$("lGen").style.display=fType=="bday"?"":"none";$("placeSeg").style.display=fType=="bday"?"none":"";
+ $("lPer").firstChild.textContent=fType=="bday"?"Người thân":"Người";
+ $("fHint").textContent=fCal=="am"?(fType=="bday"?"Sinh nhật âm lịch tự đổi sang ngày dương mỗi năm.":"Chọn ngày âm và năm âm; giờ nhập ở ô Giờ."):fType=="bday"?"Chọn ngày sinh (năm dùng để tính tuổi).":"";
+ $("solarRow").firstElementChild.style.display=fCal=="am"?"none":"";
+ $("fLy").parentElement.firstChild.textContent=fType=="bday"?"Năm sinh âm (tuỳ chọn)":"Năm âm";
+}
+function openForm(ev,date,preset){
+ editing=ev&&ev.id?ev:null;fType=ev?.type||"kham";fCal=ev?.cal||"duong";
+ $("fTitle").textContent=ev?"Sửa":"Thêm sự kiện";
+ $("fTi").value=ev?.title||"";$("fPer").value=ev?.person??(fType=="kham"?patient():"");
+ $("fDate").value=ev?.date||ymd(date||sel);$("fTime").value=ev?.time||"08:00";
+ const l=s2l((date||sel).getDate(),(date||sel).getMonth()+1,(date||sel).getFullYear());
+ $("fLd").value=ev?.ld||l[0];$("fLm").value=ev?.lm||l[1];$("fLy").value=ev?.ly||"";
+ $("fPlace").value=ev?.place??(fType=="kham"?CR:"");$("fGen").value=ev?.gender||"";$("fRem").value=ev?.remind??(fType=="bday"?1440:60);$("fNote").value=ev?.note||"";
+ setSeg();$("ov").classList.add("on");$("fTi").focus();
+}
+const closeForm=()=>$("ov").classList.remove("on");
+$("typeSeg").addEventListener("click",e=>{const t=e.target.closest("button")?.dataset.t;if(!t)return;
+ if(!editing&&t=="kham"&&!$("fPer").value)$("fPer").value=patient();
+ if(!editing&&t=="kham"&&!$("fPlace").value)$("fPlace").value=CR;
+ if(!editing&&t!="kham"&&patient()&&$("fPer").value==patient())$("fPer").value="";
+ fType=t;$("fRem").value=t=="bday"?1440:60;setSeg()});
+const CR="Bệnh viện Chợ Rẫy – 201B Nguyễn Chí Thanh, P.12, Q.5, TP.HCM";
+$("crBtn").addEventListener("click",()=>{$("fPlace").value=CR});
+$("clrPlace").addEventListener("click",()=>{$("fPlace").value="";$("fPlace").focus()});
+$("calSeg").addEventListener("click",e=>{const c=e.target.closest("button")?.dataset.c;if(c){fCal=c;setSeg()}});
+$("fCancel").addEventListener("click",closeForm);
+$("ov").addEventListener("click",e=>{if(e.target.id=="ov")closeForm()});
+document.addEventListener("keydown",e=>{if(e.key=="Escape"){closeForm();$("wpOv").classList.remove("on")}});
+$("f").addEventListener("submit",e=>{
+ e.preventDefault();
+ const ev={id:editing?.id||("e"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),type:fType,cal:fCal,title:$("fTi").value.trim(),person:$("fPer").value.trim(),note:$("fNote").value.trim(),remind:Number($("fRem").value),created:editing?.created||Date.now()};
+ if(!ev.title){$("fTi").focus();return}
+ if(fType!="bday"){ev.time=$("fTime").value;ev.place=$("fPlace").value.trim()}else ev.gender=$("fGen").value;
+ if(fCal=="am"){ev.ld=+$("fLd").value;ev.lm=+$("fLm").value;ev.ly=+$("fLy").value||0;
+  if(!(ev.ld>=1&&ev.ld<=30&&ev.lm>=1&&ev.lm<=12)){$("fHint").textContent="Ngày âm 1–30, tháng âm 1–12.";return}
+  if(fType!="bday"&&!ev.ly){ev.ly=s2l(sel.getDate(),sel.getMonth()+1,sel.getFullYear())[2]}
+ }else{ev.date=$("fDate").value;if(!ev.date){$("fDate").focus();return}ev.withYear=1}
+ if(ev.type=="kham"&&ev.person)try{localStorage.setItem("lichgd.patient",ev.person)}catch(e){}
+ saveEv(ev);closeForm();toast("Đã lưu “"+ev.title+"”");
+});
+
+/* ===== Events ===== */
+$("cal").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;sel=parseYmd(b.dataset.d);if(sel.getMonth()!=view.getMonth())view=new Date(sel.getFullYear(),sel.getMonth(),1);renderCal()});
+$("prev").addEventListener("click",()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);renderCal()});
+$("next").addEventListener("click",()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);renderCal()});
+$("todayBtn").addEventListener("click",()=>{sel=startOfDay(new Date());view=new Date(sel.getFullYear(),sel.getMonth(),1);renderCal()});
+$("addBtn").addEventListener("click",()=>{unlockAudio();openForm()});
+$("tabs").addEventListener("click",e=>{const f=e.target.closest("button")?.dataset.f;if(!f)return;filter=f;for(const b of $("tabs").children)b.setAttribute("aria-pressed",b.dataset.f==f);renderList()});
+document.addEventListener("click",e=>{
+ if(e.target.id=="addDay"){unlockAudio();openForm(null,sel)}
+ const zl=e.target.dataset?.zalo;if(zl){const ev=events.find(x=>x.id==zl);if(ev)zaloCopy(ev)}
+ const ed=e.target.dataset?.edit,dl=e.target.dataset?.del;
+ if(ed)openForm(events.find(x=>x.id==ed));
+ if(dl){const ev=events.find(x=>x.id==dl);if(!ev)return;
+  if(e.target.dataset.sure){delEv(dl);toast("Đã xoá “"+ev.title+"”")}else{e.target.dataset.sure=1;e.target.textContent="Bấm lần nữa để xoá";setTimeout(()=>{if(e.target.isConnected){delete e.target.dataset.sure;e.target.textContent="Xoá"}},3000)}}
+});
+
+/* ===== Mệnh (nạp âm), con giáp, cung mệnh ===== */
+const NA=["Hải Trung Kim","Lư Trung Hỏa","Đại Lâm Mộc","Lộ Bàng Thổ","Kiếm Phong Kim","Sơn Đầu Hỏa","Giản Hạ Thủy","Thành Đầu Thổ","Bạch Lạp Kim","Dương Liễu Mộc","Tuyền Trung Thủy","Ốc Thượng Thổ","Tích Lịch Hỏa","Tùng Bách Mộc","Trường Lưu Thủy","Sa Trung Kim","Sơn Hạ Hỏa","Bình Địa Mộc","Bích Thượng Thổ","Kim Bạch Kim","Phú Đăng Hỏa","Thiên Hà Thủy","Đại Trạch Thổ","Thoa Xuyến Kim","Tang Đố Mộc","Đại Khê Thủy","Sa Trung Thổ","Thiên Thượng Hỏa","Thạch Lựu Mộc","Đại Hải Thủy"];
+const GL=["Vàng trong biển","Lửa trong lò","Gỗ rừng già","Đất ven đường","Vàng mũi kiếm","Lửa trên núi","Nước dưới khe","Đất trên thành","Vàng chân nến","Gỗ cây dương liễu","Nước giữa dòng suối","Đất trên mái nhà","Lửa sấm sét","Gỗ tùng bách","Nước chảy dài","Vàng trong cát","Lửa dưới núi","Gỗ đồng bằng","Đất trên vách","Vàng pha bạc","Lửa ngọn đèn","Nước trên trời","Đất đầm lớn","Vàng trang sức","Gỗ cây dâu","Nước khe lớn","Đất pha cát","Lửa trên trời","Gỗ cây lựu","Nước biển lớn"];
+const ELS=["Kim","Mộc","Thủy","Hỏa","Thổ"];
+const SINH={Mộc:"Hỏa",Hỏa:"Thổ",Thổ:"Kim",Kim:"Thủy",Thủy:"Mộc"},KHAC={Mộc:"Thổ",Thổ:"Thủy",Thủy:"Hỏa",Hỏa:"Kim",Kim:"Mộc"};
+const MAU={Kim:[["trắng","#f2f2f2"],["xám","#9aa0a6"],["bạc","#c0c4c8"]],Mộc:[["xanh lá","#2e9d4f"]],Thủy:[["đen","#1b1b1b"],["xanh dương","#1d5fd8"]],Hỏa:[["đỏ","#d8262f"],["hồng","#e85d9a"],["tím","#8e44ad"]],Thổ:[["vàng","#e5b62f"],["nâu","#8b5a2b"]]};
+const ANIMAL=["Chuột","Trâu","Hổ","Mèo","Rồng","Rắn","Ngựa","Dê","Khỉ","Gà","Chó","Lợn"];
+const CUNG=["","Khảm","Khôn","Chấn","Tốn","","Càn","Đoài","Cấn","Ly"],CUNG_EL={Khảm:"Thủy",Khôn:"Thổ",Chấn:"Mộc",Tốn:"Mộc",Càn:"Kim",Đoài:"Kim",Cấn:"Thổ",Ly:"Hỏa"};
+const elOf=n=>n.split(" ").pop();
+const motherOf=e=>Object.keys(SINH).find(k=>SINH[k]==e),enemyOf=e=>Object.keys(KHAC).find(k=>KHAC[k]==e);
+function cung(by,g){const y2=by%100;let n=by<2000?(g=="nam"?100-y2:y2-4):(g=="nam"?99-y2:y2+6);n=((n%9)+9)%9||9;if(n==5)n=g=="nam"?2:8;const c=CUNG[n];return c+" ("+CUNG_EL[c]+", "+(["Khảm","Ly","Chấn","Tốn"].includes(c)?"Đông":"Tây")+" tứ mệnh)"}
+function menh(dateStr,gender){
+ const d=parseYmd(dateStr),l=s2l(d.getDate(),d.getMonth()+1,d.getFullYear()),by=l[2],i=((by-4)%60+60)%60,p=INT(i/2),el=elOf(NA[p]);
+ const t=new Date(),lt=s2l(t.getDate(),t.getMonth()+1,t.getFullYear());
+ let tay=t.getFullYear()-d.getFullYear();if(t<new Date(t.getFullYear(),d.getMonth(),d.getDate()))tay--;
+ return{d,l,by,na:NA[p],gl:GL[p],el,cc:yearCC(by),giap:CHI[(by+8)%12],animal:ANIMAL[(by+8)%12],tay,mu:lt[2]-by+1,
+  cung:gender?(gender=="nam"?"Nam: ":"Nữ: ")+cung(by,gender):"Nam: "+cung(by,"nam")+" · Nữ: "+cung(by,"nu"),
+  hop:[el,motherOf(el)],ky:[enemyOf(el)],hopMenh:[motherOf(el),SINH[el]],kyMenh:[enemyOf(el),KHAC[el]]};
+}
+const sw=els=>els.flatMap(e=>MAU[e]).map(([n,c])=>'<span class="sw" style="background:'+c+'"></span>'+n).join(", ");
+function pfHtml(name,dateStr,gender){
+ const m=menh(dateStr,gender);
+ return '<div class="pf"><div class="nm">'+esc(name)+'</div><div class="gl">Sinh '+m.d.getDate()+"/"+(m.d.getMonth()+1)+"/"+m.d.getFullYear()+" · âm "+m.l[0]+"/"+m.l[1]+(m.l[3]?" nhuận":"")+" năm "+m.cc+'</div><div class="na">'+m.na+'</div><div class="gl">'+m.gl+" — mệnh <b>"+m.el+'</b></div><div class="chips"><span>Tuổi '+m.giap+" ("+m.animal+")</span><span>"+m.tay+" tuổi</span><span>"+m.mu+' tuổi âm</span></div><dl><dt>Cung mệnh</dt><dd>'+m.cung+"</dd><dt>Màu hợp</dt><dd>"+sw(m.hop)+"</dd><dt>Màu kỵ</dt><dd>"+sw(m.ky)+"</dd><dt>Hợp mệnh</dt><dd>"+m.hopMenh.join(", ")+" ("+m.hopMenh[0]+" sinh "+m.el+", "+m.el+" sinh "+m.hopMenh[1]+")</dd><dt>Kỵ mệnh</dt><dd>"+m.kyMenh.join(", ")+"</dd></dl></div>";
+}
+let ME={name:"Bạn",date:"",gender:""};try{ME={...ME,...JSON.parse(localStorage.getItem("lichgd.me")||"{}")}}catch(e){}
+function bdayDate(ev){if(ev.type!="bday")return"";if(ev.cal=="am"){if(!ev.ly)return"";const d=lunarToDate(ev.ld,ev.lm,ev.ly);return d?ymd(d):""}return ev.date||""}
+function renderMenh(){
+ let h=ME.date?pfHtml(ME.name,ME.date,ME.gender).replace('<div class="nm">','<div class="nm"><button class="ghost" id="meEdit" style="float:right;min-height:36px">Đổi</button>'):'<div class="pf"><div class="nm">Ngày sinh của bạn</div><p class="gl">Nhập để xem mạng, tuổi, cung mệnh và đưa lên hình nền. Chỉ lưu trên máy này.</p><div class="row"><label>Ngày sinh<input type="date" id="meDate"></label><label>Giới tính<select id="meGen"><option value="">Không rõ</option><option value="nam">Nam</option><option value="nu">Nữ</option></select></label></div><button class="add" id="meSave" style="margin-top:8px">Lưu</button></div>';
+ const bd=events.filter(e=>bdayDate(e));
+ bd.forEach(e=>{h+=pfHtml(e.person||e.title,bdayDate(e),e.gender)});
+ h+='<div class="pf"><div class="nm">Thêm người thân</div><p class="gl">Mỗi sinh nhật có năm sinh sẽ tự hiện mệnh ở đây.</p><button class="ghost" id="moreBday">+ Thêm sinh nhật</button></div>';
+ $("menhList").innerHTML=h;
+}
+function renderQuick(){const v=$("qDate").value;$("qOut").innerHTML=v?pfHtml("Kết quả tra",v,$("qGen").value):""}
+$("qDate").addEventListener("input",renderQuick);$("qGen").addEventListener("change",renderQuick);
+document.addEventListener("click",e=>{
+ if(e.target.id=="meSave"){const v=$("meDate").value;if(!v){$("meDate").focus();return}ME={name:"Bạn",date:v,gender:$("meGen").value};try{localStorage.setItem("lichgd.me",JSON.stringify(ME))}catch(e){}renderMenh()}
+ if(e.target.id=="meEdit"){ME.date="";renderMenh()}
+ if(e.target.id=="moreBday")openForm({type:"bday",cal:"duong",title:"Sinh nhật ",person:"",date:"",remind:1440});
+});
+
+/* ===== Lưu tệp (downloads) ===== */
+let dl=null;(async()=>{try{dl=await claude.use("downloads")}catch(e){}})();
+async function saveFile(name,data){
+ if(!dl){try{const b=data instanceof Blob?data:new Blob([data],{type:name.endsWith(".ics")?"text/calendar":"application/octet-stream"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return true}catch(e){toast("Chưa lưu được tệp.",true);return false}}
+ try{await dl.save({filename:name,data});return true}catch(e){if(e?.code!="declined")toast("Chưa lưu được tệp ("+(e?.code||"lỗi")+").",true);return false}
+}
+
+/* ===== .ics cho app Lịch iPhone ===== */
+function icsEsc(t){return String(t||"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n")}
+function buildIcs(){
+ const f=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate()),ft=d=>f(d)+"T"+pad(d.getHours())+pad(d.getMinutes())+"00";
+ const stamp=new Date(),L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Lich gia dinh//VI","CALSCALE:GREGORIAN","X-WR-CALNAME:Lịch gia đình"];
+ const trig=(mins)=>mins>=0?"PT"+mins+"M":"-PT"+(-mins)+"M";
+ const add=(uid,ev,start,allDay,rrule)=>{
+  L.push("BEGIN:VEVENT","UID:"+uid+"@lich-gia-dinh","DTSTAMP:"+stamp.toISOString().replace(/[-:]/g,"").slice(0,15)+"Z");
+  if(allDay){const e=new Date(start);e.setDate(e.getDate()+1);L.push("DTSTART;VALUE=DATE:"+f(start),"DTEND;VALUE=DATE:"+f(e))}
+  else{L.push("DTSTART:"+ft(start),"DTEND:"+ft(new Date(start.getTime()+36e5)))}
+  if(rrule)L.push(rrule);
+  L.push("SUMMARY:"+icsEsc(ev.title));
+  const desc=[ev.person&&ev.type!="bday"?"Người: "+ev.person:"",ev.note||""].filter(Boolean).join("\n");if(desc)L.push("DESCRIPTION:"+icsEsc(desc));
+  if(ev.place)L.push("LOCATION:"+icsEsc(ev.place));
+  L.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEsc(ev.title),"TRIGGER:"+(allDay?trig(480-(ev.remind||0)):trig(-(ev.remind||0))),"END:VALARM","END:VEVENT");
+ };
+ const now=new Date();
+ for(const ev of events){
+  if(ev.type=="bday"){
+   if(ev.cal=="am"){const ly=s2l(now.getDate(),now.getMonth()+1,now.getFullYear())[2];for(let y=ly;y<ly+10;y++){const d=lunarToDate(ev.ld,ev.lm,y);if(d&&d>=startOfDay(now))add(ev.id+"-"+y,ev,d,true)}}
+   else{const b=parseYmd(ev.date);add(ev.id,ev,new Date(now.getFullYear()-1,b.getMonth(),b.getDate()),true,"RRULE:FREQ=YEARLY")}
+  }else{const o=nextOcc(ev,now);if(o)add(ev.id,ev,o,!ev.time)}
+ }
+ L.push("END:VCALENDAR");return L.join("\r\n")+"\r\n";
+}
+$("icsBtn").addEventListener("click",async()=>{
+ if(!events.length){toast("Chưa có lịch nào để tải. Hãy thêm sinh nhật hoặc lịch khám trước.");return}
+ if(await saveFile("lich-gia-dinh.ics",buildIcs()))toast("Đã lưu. Mở tệp lich-gia-dinh.ics → chọn Lịch → Thêm tất cả.",true);
+});
+
+/* ===== Hình nền iPhone ===== */
+let wpBlob=null;
+function rr(c,x,y,w,h,r){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)}
+async function drawWallpaper(){
+ const F="'Be Vietnam Pro',sans-serif";
+ try{await Promise.all(["400","600","800"].map(w=>document.fonts.load(w+" 40px 'Be Vietnam Pro'")))}catch(e){}
+ const W=1170,K=1290/1170,H=Math.ceil(2796/K),cv=document.createElement("canvas");cv.width=1290;cv.height=2796;const c=cv.getContext("2d");c.scale(K,K);
+ const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,"#a8692c");g.addColorStop(.55,"#6e4219");g.addColorStop(1,"#3a220c");c.fillStyle=g;c.fillRect(0,0,W,H);
+ /* subtle gold rings behind the clock area */
+ c.strokeStyle="rgba(242,182,50,.13)";c.lineWidth=3;for(let r=260;r<900;r+=90){c.beginPath();c.arc(W/2,560,r,0,PI*2);c.stroke()}
+ const y=view.getFullYear(),m=view.getMonth(),first=new Date(y,m,1),shift=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate(),rows=Math.ceil((shift+days)/7);
+ const lf=s2l(1,m+1,y),ll=s2l(days,m+1,y);
+ c.textAlign="left";c.fillStyle="#f2b632";c.font="800 88px "+F;c.fillText("Tháng "+(m+1)+" · "+y,70,1010);
+ c.fillStyle="rgba(255,255,255,.88)";c.font="500 38px "+F;c.fillText("Âm lịch: tháng "+lf[1]+(lf[1]!=ll[1]?"–"+ll[1]:"")+" năm "+yearCC(ll[2]),70,1070);
+ const top=1110,pad0=40,cw=(W-2*pad0)/7,ch=Math.min(132,(1880-top-70)/rows);
+ c.fillStyle="#fdf7ea";rr(c,pad0-10,top,W-2*pad0+20,70+rows*ch+20,36);c.fill();
+ c.textAlign="center";c.font="600 30px "+F;["T2","T3","T4","T5","T6","T7","CN"].forEach((w,i)=>{c.fillStyle=i==6?"#c0392b":"#7a6347";c.fillText(w,pad0+cw*i+cw/2,top+50)});
+ for(let dd=1;dd<=days;dd++){
+  const d=new Date(y,m,dd),idx=shift+dd-1,cx=pad0+cw*(idx%7)+cw/2,cy=top+70+INT(idx/7)*ch,l=s2l(dd,m+1,y),hol=holidays(d),evs=onDay(d);
+  if(hol.length){c.fillStyle="#f6dcc4";rr(c,cx-cw/2+6,cy+4,cw-12,ch-8,22);c.fill()}
+  c.fillStyle=d.getDay()==0||hol.length?"#c0392b":"#2b1d0e";c.font="800 50px "+F;c.fillText(dd,cx,cy+58);
+  c.fillStyle=l[0]==1||l[0]==15?"#c0392b":"#8a7559";c.font=(l[0]==1||l[0]==15?"700 ":"500 ")+"27px "+F;c.fillText(l[0]==1?l[0]+"/"+l[1]:l[0],cx,cy+94);
+  evs.slice(0,3).forEach((e,k)=>{c.fillStyle=COLOR[e.type];c.beginPath();c.arc(cx+(k-(Math.min(evs.length,3)-1)/2)*20,cy+ch-18,7,0,PI*2);c.fill()});
+ }
+ /* bottom: events of month + menh */
+ let by=top+70+rows*ch+80;
+ const list=[];for(let dd=1;dd<=days;dd++){const d=new Date(y,m,dd);holidays(d).forEach(h=>list.push([dd,h,"#f2b632"]));onDay(d).forEach(e=>list.push([dd,e.title+(e.time&&e.type!="bday"?" · "+e.time:""),COLOR[e.type]]))}
+ c.textAlign="left";
+ if(ME.date){const me=menh(ME.date,ME.gender);
+ c.fillStyle="rgba(0,0,0,.22)";rr(c,pad0-10,by-50,W-2*pad0+20,96,28);c.fill();
+ c.fillStyle="#f2b632";c.font="800 40px "+F;c.fillText(me.na,70,by+10);
+ c.fillStyle="#fff";c.font="500 32px "+F;c.textAlign="right";c.fillText("Mệnh "+me.el+" · tuổi "+me.giap,W-70,by+8);c.textAlign="left";
+ by+=100;}else by-=20;
+ const maxLines=Math.max(0,INT((2290-by)/52));
+ list.slice(0,maxLines).forEach(([dd,t,col],k)=>{const yy=by+k*52;c.fillStyle=col;c.beginPath();c.arc(82,yy-12,10,0,PI*2);c.fill();c.fillStyle="#fff";c.font="700 34px "+F;c.fillText(pad(dd)+"/"+pad(m+1),106,yy);c.font="500 34px "+F;let tt=t;while(c.measureText(tt).width>W-330&&tt.length>4)tt=tt.slice(0,-2);c.fillText(tt+(tt!=t?"…":""),236,yy)});
+ return new Promise(r=>cv.toBlob(r,"image/png"));
+}
+$("wpBtn").addEventListener("click",async()=>{
+ $("wpBtn").disabled=true;$("wpBtn").textContent="Đang vẽ…";
+ try{wpBlob=await drawWallpaper();const u=URL.createObjectURL(wpBlob);$("wpImg").src=u;$("wpOv").classList.add("on")}
+ catch(e){toast("Chưa tạo được hình nền.",true)}
+ $("wpBtn").disabled=false;$("wpBtn").textContent="Tạo hình nền tháng đang xem";
+});
+$("wpClose").addEventListener("click",()=>$("wpOv").classList.remove("on"));
+$("wpOv").addEventListener("click",e=>{if(e.target.id=="wpOv")$("wpOv").classList.remove("on")});
+$("wpSave").addEventListener("click",async()=>{if(wpBlob&&await saveFile("hinh-nen-thang-"+(view.getMonth()+1)+"-"+view.getFullYear()+".png",wpBlob))toast("Đã lưu hình nền. Vào Cài đặt → Hình nền để đặt.",true)});
+
+/* ===== Sao lưu ===== */
+$("bkBtn").addEventListener("click",()=>saveFile("lich-gia-dinh-saoluu.json",JSON.stringify({v:1,events,me:ME,patient:patient()},null,1)));
+$("rsIn").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!Array.isArray(j.events))throw 0;
+ const ids=new Set(events.map(x=>x.id));j.events.filter(x=>x&&x.id&&!ids.has(x.id)&&TYPE[x.type]).forEach(x=>events.push(x));lsSave();
+ if(j.me&&j.me.date&&!ME.date){ME=j.me;localStorage.setItem("lichgd.me",JSON.stringify(ME))}
+ if(j.patient&&!patient())localStorage.setItem("lichgd.patient",j.patient);
+ renderAll();toast("Đã khôi phục "+j.events.length+" mục.")}catch(err){toast("Tệp sao lưu không hợp lệ.",true)}e.target.value=""});
+
+/* ===== Zalo: copy a ready-made reminder message ===== */
+function zaloText(ev){
+ const o=nextOcc(ev,new Date());if(!o)return ev.title;
+ const l=s2l(o.getDate(),o.getMonth()+1,o.getFullYear()),dstr=DOW[o.getDay()]+" "+o.getDate()+"/"+(o.getMonth()+1)+"/"+o.getFullYear()+" (âm "+l[0]+"/"+l[1]+")";
+ const head={bday:"🎂 Nhắc sinh nhật",kham:"🏥 Nhắc lịch khám bệnh",hen:"🔔 Nhắc hẹn"}[ev.type];
+ return [head+": "+ev.title,
+  ev.person&&ev.type!="bday"?"Người: "+ev.person:"",
+  "Thời gian: "+(ev.time&&ev.type!="bday"?ev.time+", ":"")+dstr+" — "+relDays(o).toLowerCase(),
+  ev.place?"Tại: "+ev.place:"",
+  ev.type=="kham"?"Nhớ mang: CCCD, thẻ BHYT, sổ khám / giấy hẹn tái khám, kết quả xét nghiệm cũ.":"",
+  ev.note?"Ghi chú: "+ev.note:""].filter(Boolean).join("\n");
+}
+async function zaloCopy(ev){
+ const t=zaloText(ev);
+ try{await navigator.clipboard.writeText(t);toast("Đã chép tin nhắn. Mở Zalo, dán vào nhóm gia đình — hoặc nhấn giữ tin để tạo Nhắc hẹn.",true)}
+ catch(e){showText(t)}
+}
+function showText(t){const d=document.createElement("div"),ta=document.createElement("textarea");ta.value=t;ta.rows=6;ta.readOnly=true;ta.style.flex="1";d.append(ta);const b=document.createElement("button");b.textContent="Đóng";b.onclick=()=>d.remove();d.append(b);$("toast").append(d);ta.focus();ta.select()}
+
+/* ===== In-page reminders ===== */
+let actx=null;
+function unlockAudio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}}
+function beep(){if(!actx)return;try{[0,0.25,0.5].forEach(t=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g).connect(actx.destination);o.start(actx.currentTime+t);o.stop(actx.currentTime+t+.15)})}catch(e){}}
+function toast(msg,sticky){const d=document.createElement("div"),s=document.createElement("span");s.textContent=msg;d.append(s);const b=document.createElement("button");b.textContent="OK";b.onclick=()=>d.remove();d.append(b);$("toast").append(d);if(!sticky)setTimeout(()=>d.remove(),3500)}
+const NK="lichgd.notified.v1";let notified;try{notified=new Set(JSON.parse(localStorage.getItem(NK)||"[]"))}catch(e){notified=new Set()}
+function checkRem(){
+ const now=new Date();
+ for(const ev of events){
+  const o=nextOcc(ev,now);if(!o)continue;
+  const at=ev.type=="bday"?new Date(o.getFullYear(),o.getMonth(),o.getDate(),8,0):o;
+  const fire=new Date(at.getTime()-(ev.remind||0)*6e4),key=ev.id+"@"+at.getTime();
+  if(now>=fire&&now<new Date(at.getTime()+36e5*(ev.type=="bday"?16:1))&&!notified.has(key)){
+   notified.add(key);try{localStorage.setItem(NK,JSON.stringify([...notified].slice(-300)))}catch(e){}
+   toast("⏰ "+TYPE[ev.type]+": "+ev.title+(ev.person&&ev.type!="bday"?" ("+ev.person+")":"")+" — "+relDays(o).toLowerCase()+(ev.time&&ev.type!="bday"?" lúc "+ev.time:""),true);beep();
+  }
+ }
+}
+
+$("ticks").innerHTML=Array.from({length:60},(_,i)=>{const a=i*6*PI/180,r1=i%5?86:80,x=t=>100+t*Math.sin(a),y=t=>100-t*Math.cos(a);return '<line x1="'+x(r1)+'" y1="'+y(r1)+'" x2="'+x(91)+'" y2="'+y(91)+'" stroke="'+(i%5?"#c9a9a0":"#2b1d0e")+'" stroke-width="'+(i%5?1.5:3)+'"/>'+(i%15==0?'<text x="'+x(66)+'" y="'+y(66)+'">'+(i/5||12)+"</text>":"")}).join("");
+tickHeader();renderAll();checkRem();
+setInterval(tickHeader,1000);setInterval(checkRem,30000);
+let lastDay=ymd(new Date());setInterval(()=>{if(ymd(new Date())!=lastDay){lastDay=ymd(new Date());renderAll()}},60000);
+}
+</script>
+</body>
+</html>
