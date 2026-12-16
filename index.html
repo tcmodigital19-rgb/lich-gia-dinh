@@ -139,6 +139,20 @@ input,select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px
 .wxbar{position:relative;height:8px;border-radius:4px;background:var(--soft)}
 .wxbar i{position:absolute;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,#e5b62f,#c0392b)}
 .wxday .lo{color:var(--mute)}.wxday .rp{color:#2f6fd0;font-size:13px;font-weight:600;text-align:end}
+.cmbtn{margin-top:10px;background:#f2b632;color:#2b1d0e;min-height:40px}
+.cm{position:fixed;inset:0;z-index:30;background:radial-gradient(circle at 50% 30%,#9a6128,#5a3414 60%,#2a1608);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh;padding:calc(16px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom));text-align:center;cursor:pointer}
+.cm[hidden]{display:none}
+.cmana{width:min(78vw,52vh);height:auto}
+.cmana .face{fill:#fffaf0;stroke:#f2b632;stroke-width:5}.cmana line{stroke-linecap:round}
+.cmana .hh{stroke:#2b1d0e;stroke-width:7}.cmana .hm{stroke:#2b1d0e;stroke-width:4.5}.cmana .hs{stroke:#c0392b;stroke-width:2}
+.cmana text{font:700 17px "Be Vietnam Pro",sans-serif;fill:#2b1d0e;text-anchor:middle;dominant-baseline:central}
+.cmtime{font-size:min(20vw,13vh);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.cmtime span+span{font-size:.4em;color:#f2b632;margin-left:8px}
+.cmdate{font-size:22px;font-weight:600;margin-top:10px}
+.cmlunar{font-size:18px;color:#f2b632;margin-top:4px}
+.cmwx{font-size:18px;margin-top:8px;opacity:.95}
+.cmhint{font-size:13px;opacity:.6;margin-top:16px}
+@media(orientation:landscape){.cm{flex-direction:row;gap:6vw}.cmana{width:min(42vw,80vh)}.cmtime{font-size:min(12vw,22vh)}}
 .status{font-size:13px;color:var(--mute);margin-top:12px}
 @media(max-width:820px){.top,.grid{grid-template-columns:minmax(0,1fr)}.cell{min-height:54px;padding:4px}.cell .s{font-size:16px}.cell .l{font-size:12px}}
 @media(prefers-reduced-motion:no-preference){.cell{transition:transform .1s}.cell:active{transform:scale(.96)}}
@@ -167,6 +181,7 @@ input,select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px
     <div class="digital">
      <div class="clock"><span id="hHM">--:--</span><span class="sec" id="hSec">--</span></div>
      <div class="sub" id="hGio"></div>
+     <button class="cmbtn" id="cmOpen">Đồng hồ toàn màn hình</button>
     </div>
    </div>
   </div>
@@ -328,6 +343,24 @@ input,select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px
  </form>
 </div>
 
+<div class="cm" id="cm" hidden>
+ <svg class="cmana" viewBox="0 0 200 200" role="img" aria-label="Đồng hồ kim">
+  <circle cx="100" cy="100" r="96" class="face"/>
+  <g id="ticks2"></g>
+  <line id="cH" x1="100" y1="112" x2="100" y2="52" class="hh"/>
+  <line id="cM" x1="100" y1="116" x2="100" y2="28" class="hm"/>
+  <line id="cS" x1="100" y1="126" x2="100" y2="16" class="hs"/>
+  <circle cx="100" cy="100" r="6" fill="#c0392b"/><circle cx="100" cy="100" r="2.5" fill="#fff"/>
+ </svg>
+ <div class="cminfo">
+  <div class="cmtime"><span id="cHM">--:--</span><span id="cSec">--</span></div>
+  <div class="cmdate" id="cDate"></div>
+  <div class="cmlunar" id="cLunar"></div>
+  <div class="cmwx" id="cWx"></div>
+  <div class="cmhint">Chạm để thoát · màn hình được giữ sáng</div>
+ </div>
+</div>
+
 <div class="toast" id="toast" aria-live="polite"></div>
 
 <script>
@@ -436,6 +469,34 @@ function tickHeader(){
  $("hLunar").textContent="Ngày "+l[0]+" tháng "+l[1]+(l[3]?" (nhuận)":"")+" năm "+yearCC(l[2]);
  $("hCanChi").textContent="Ngày "+dayCC(n.getDate(),n.getMonth()+1,n.getFullYear())+" · tháng "+monthCC(l[1],l[2])+(holidays(n).length?" · "+holidays(n).join(", "):"");
 }
+
+/* ===== Đồng hồ toàn màn hình ===== */
+let cmOn=false,wl=null;
+function cmTick(){
+ if(!cmOn)return;
+ const n=new Date(),ms=n.getMilliseconds(),ss=n.getSeconds()+ms/1000,mi=n.getMinutes()+ss/60,hr=n.getHours()%12+mi/60;
+ $("cH").setAttribute("transform","rotate("+hr*30+" 100 100)");
+ $("cM").setAttribute("transform","rotate("+mi*6+" 100 100)");
+ $("cS").setAttribute("transform","rotate("+ss*6+" 100 100)");
+ $("cHM").textContent=pad(n.getHours())+":"+pad(n.getMinutes());$("cSec").textContent=pad(n.getSeconds());
+ requestAnimationFrame(cmTick);
+}
+function cmInfo(){
+ const n=new Date(),l=s2l(n.getDate(),n.getMonth()+1,n.getFullYear()),gi=INT(((n.getHours()+1)%24)/2);
+ $("cDate").textContent=DOW[n.getDay()]+", "+n.getDate()+"/"+(n.getMonth()+1)+"/"+n.getFullYear();
+ $("cLunar").textContent="Âm lịch "+l[0]+"/"+l[1]+" năm "+yearCC(l[2])+" · giờ "+CHI[gi];
+ let w="";try{const c=JSON.parse(localStorage.getItem("lichgd.wx.cache")||"null");if(c&&c.j&&c.j.current){const j=c.j;w=Math.round(j.current.temperature_2m)+"° "+(WCODE[j.current.weather_code]||"")+" · "+Math.round(j.daily.temperature_2m_min[0])+"–"+Math.round(j.daily.temperature_2m_max[0])+"°"+(c.place&&c.place.name?" · "+c.place.name:"")}}catch(e){}
+ $("cWx").textContent=w;
+}
+async function cmOpen(){
+ cmOn=true;$("cm").hidden=false;cmInfo();requestAnimationFrame(cmTick);
+ try{wl=await navigator.wakeLock?.request("screen")}catch(e){}
+}
+function cmClose(){cmOn=false;$("cm").hidden=true;try{wl&&wl.release()}catch(e){}wl=null}
+$("cmOpen").addEventListener("click",cmOpen);
+$("cm").addEventListener("click",cmClose);
+setInterval(()=>{if(cmOn)cmInfo()},60000);
+document.addEventListener("visibilitychange",async()=>{if(cmOn&&!document.hidden){try{wl=await navigator.wakeLock?.request("screen")}catch(e){}}});
 
 /* ===== Calendar ===== */
 let view=new Date(),sel=startOfDay(new Date()),filter="all";
@@ -781,6 +842,7 @@ function checkRem(){
 }
 
 $("ticks").innerHTML=Array.from({length:60},(_,i)=>{const a=i*6*PI/180,r1=i%5?86:80,x=t=>100+t*Math.sin(a),y=t=>100-t*Math.cos(a);return '<line x1="'+x(r1)+'" y1="'+y(r1)+'" x2="'+x(91)+'" y2="'+y(91)+'" stroke="'+(i%5?"#c9a9a0":"#2b1d0e")+'" stroke-width="'+(i%5?1.5:3)+'"/>'+(i%15==0?'<text x="'+x(66)+'" y="'+y(66)+'">'+(i/5||12)+"</text>":"")}).join("");
+$("ticks2").innerHTML=$("ticks").innerHTML;
 tickHeader();renderAll();checkRem();
 setInterval(tickHeader,1000);setInterval(checkRem,30000);
 let lastDay=ymd(new Date());setInterval(()=>{if(ymd(new Date())!=lastDay){lastDay=ymd(new Date());renderAll()}},60000);
