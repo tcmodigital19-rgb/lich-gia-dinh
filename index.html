@@ -458,7 +458,7 @@ function renderCal(){
 }
 function renderDetail(){
  const d=sel,l=s2l(d.getDate(),d.getMonth()+1,d.getFullYear()),evs=onDay(d),hol=holidays(d);
- $("detail").innerHTML='<h3>'+DOW[d.getDay()]+", "+d.getDate()+"/"+(d.getMonth()+1)+"/"+d.getFullYear()+'</h3><p class="hint">Âm lịch: ngày '+l[0]+" tháng "+l[1]+(l[3]?" nhuận":"")+" năm "+yearCC(l[2])+" · ngày "+dayCC(d.getDate(),d.getMonth()+1,d.getFullYear())+(hol.length?' · <b class="soon">'+esc(hol.join(", "))+"</b>":"")+'</p><div class="list" style="margin-top:10px">'+(evs.length?evs.map(e=>evHtml(e,nextOcc(e,d))).join(""):"")+'</div><button class="ghost" style="margin-top:10px" id="addDay">+ Thêm vào ngày này</button>';
+ $("detail").innerHTML='<h3>'+DOW[d.getDay()]+", "+d.getDate()+"/"+(d.getMonth()+1)+"/"+d.getFullYear()+'</h3><p class="hint">Âm lịch: ngày '+l[0]+" tháng "+l[1]+(l[3]?" nhuận":"")+" năm "+yearCC(l[2])+" · ngày "+dayCC(d.getDate(),d.getMonth()+1,d.getFullYear())+(hol.length?' · <b class="soon">'+esc(hol.join(", "))+"</b>":"")+'</p><p class="hint">Giờ hoàng đạo: '+gioTot(d).join(", ")+'</p><div class="list" style="margin-top:10px">'+(evs.length?evs.map(e=>evHtml(e,nextOcc(e,d))).join(""):"")+'</div><button class="ghost" style="margin-top:10px" id="addDay">+ Thêm vào ngày này</button>';
 }
 
 /* ===== List ===== */
@@ -561,10 +561,15 @@ function menh(dateStr,gender){
   cung:gender?(gender=="nam"?"Nam: ":"Nữ: ")+cung(by,gender):"Nam: "+cung(by,"nam")+" · Nữ: "+cung(by,"nu"),
   hop:[el,motherOf(el)],ky:[enemyOf(el)],hopMenh:[motherOf(el),SINH[el]],kyMenh:[enemyOf(el),KHAC[el]]};
 }
+const ZOD=[["Ma Kết",1,19],["Bảo Bình",2,18],["Song Ngư",3,20],["Bạch Dương",4,19],["Kim Ngưu",5,20],["Song Tử",6,21],["Cự Giải",7,22],["Sư Tử",8,22],["Xử Nữ",9,22],["Thiên Bình",10,23],["Bọ Cạp",11,21],["Nhân Mã",12,21],["Ma Kết",13,0]];
+const ZEL={"Bạch Dương":"Lửa","Sư Tử":"Lửa","Nhân Mã":"Lửa","Kim Ngưu":"Đất","Xử Nữ":"Đất","Ma Kết":"Đất","Song Tử":"Khí","Thiên Bình":"Khí","Bảo Bình":"Khí","Cự Giải":"Nước","Bọ Cạp":"Nước","Song Ngư":"Nước"};
+function zodiac(d){const m=d.getMonth()+1,day=d.getDate();for(const [n,mo,last] of ZOD){if(m<mo||(m==mo&&day<=last))return n}return"Ma Kết"}
+const HD={0:[0,1,3,6,8,9],6:[0,1,3,6,8,9],1:[2,3,5,8,10,11],7:[2,3,5,8,10,11],2:[0,1,4,5,7,10],8:[0,1,4,5,7,10],3:[0,2,3,6,7,9],9:[0,2,3,6,7,9],4:[2,4,5,8,9,11],10:[2,4,5,8,9,11],5:[1,4,6,7,10,11],11:[1,4,6,7,10,11]};
+const gioTot=d=>HD[(jdFromDate(d.getDate(),d.getMonth()+1,d.getFullYear())+1)%12].map(h=>CHI[h]+" ("+((h*2+23)%24)+"–"+((h*2+1)%24)+"h)");
 const sw=els=>els.flatMap(e=>MAU[e]).map(([n,c])=>'<span class="sw" style="background:'+c+'"></span>'+n).join(", ");
 function pfHtml(name,dateStr,gender){
  const m=menh(dateStr,gender);
- return '<div class="pf"><div class="nm">'+esc(name)+'</div><div class="gl">Sinh '+m.d.getDate()+"/"+(m.d.getMonth()+1)+"/"+m.d.getFullYear()+" · âm "+m.l[0]+"/"+m.l[1]+(m.l[3]?" nhuận":"")+" năm "+m.cc+'</div><div class="na">'+m.na+'</div><div class="gl">'+m.gl+" — mệnh <b>"+m.el+'</b></div><div class="chips"><span>Tuổi '+m.giap+" ("+m.animal+")</span><span>"+m.tay+" tuổi</span><span>"+m.mu+' tuổi âm</span></div><dl><dt>Cung mệnh</dt><dd>'+m.cung+"</dd><dt>Màu hợp</dt><dd>"+sw(m.hop)+"</dd><dt>Màu kỵ</dt><dd>"+sw(m.ky)+"</dd><dt>Hợp mệnh</dt><dd>"+m.hopMenh.join(", ")+" ("+m.hopMenh[0]+" sinh "+m.el+", "+m.el+" sinh "+m.hopMenh[1]+")</dd><dt>Kỵ mệnh</dt><dd>"+m.kyMenh.join(", ")+"</dd></dl></div>";
+ return '<div class="pf"><div class="nm">'+esc(name)+'</div><div class="gl">Sinh '+m.d.getDate()+"/"+(m.d.getMonth()+1)+"/"+m.d.getFullYear()+" · âm "+m.l[0]+"/"+m.l[1]+(m.l[3]?" nhuận":"")+" năm "+m.cc+'</div><div class="na">'+m.na+'</div><div class="gl">'+m.gl+" — mệnh <b>"+m.el+'</b></div><div class="chips"><span>Tuổi '+m.giap+" ("+m.animal+")</span><span>Cung "+zodiac(m.d)+" ("+ZEL[zodiac(m.d)]+")</span><span>"+m.tay+" tuổi</span><span>"+m.mu+' tuổi âm</span></div><dl><dt>Cung mệnh</dt><dd>'+m.cung+"</dd><dt>Màu hợp</dt><dd>"+sw(m.hop)+"</dd><dt>Màu kỵ</dt><dd>"+sw(m.ky)+"</dd><dt>Hợp mệnh</dt><dd>"+m.hopMenh.join(", ")+" ("+m.hopMenh[0]+" sinh "+m.el+", "+m.el+" sinh "+m.hopMenh[1]+")</dd><dt>Kỵ mệnh</dt><dd>"+m.kyMenh.join(", ")+"</dd></dl></div>";
 }
 let ME={name:"Bạn",date:"",gender:""};try{ME={...ME,...JSON.parse(localStorage.getItem("lichgd.me")||"{}")}}catch(e){}
 function bdayDate(ev){if(ev.type!="bday")return"";if(ev.cal=="am"){if(!ev.ly)return"";const d=lunarToDate(ev.ld,ev.lm,ev.ly);return d?ymd(d):""}return ev.date||""}
@@ -634,7 +639,11 @@ async function drawWallpaper(){
  const lf=s2l(1,m+1,y),ll=s2l(days,m+1,y);
  c.textAlign="left";c.fillStyle="#f2b632";c.font="800 88px "+F;c.fillText("Tháng "+(m+1)+" · "+y,70,1010);
  c.fillStyle="rgba(255,255,255,.88)";c.font="500 38px "+F;c.fillText("Âm lịch: tháng "+lf[1]+(lf[1]!=ll[1]?"–"+ll[1]:"")+" năm "+yearCC(ll[2]),70,1070);
- const top=1110,pad0=40,cw=(W-2*pad0)/7,ch=Math.min(132,(1880-top-70)/rows);
+ let wc=null;try{wc=JSON.parse(localStorage.getItem(WXC)||"null")}catch(e){}
+ let top=1110;
+ if(wc&&wc.j&&wc.j.current){const j=wc.j;c.fillStyle="#fff";c.font="700 36px "+F;c.fillText(Math.round(j.current.temperature_2m)+"° "+(WCODE[j.current.weather_code]||"")+" · "+Math.round(j.daily.temperature_2m_min[0])+"–"+Math.round(j.daily.temperature_2m_max[0])+"° · mưa "+(j.daily.precipitation_probability_max[0]??0)+"%",70,1128);c.fillStyle="#f2b632";c.font="600 30px "+F;c.fillText((wc.place&&wc.place.name)||"",70,1170);top=1200}
+ const tdy=new Date();if(tdy.getMonth()==m&&tdy.getFullYear()==y){c.fillStyle="rgba(255,255,255,.88)";c.font="500 30px "+F;c.fillText("Giờ tốt hôm nay: "+gioTot(tdy).map(x=>x.split(" ")[0]).join(", "),70,top+14);top+=40}
+ const pad0=40,cw=(W-2*pad0)/7,ch=Math.min(132,(1960-top-70)/rows);
  c.fillStyle="#fdf7ea";rr(c,pad0-10,top,W-2*pad0+20,70+rows*ch+20,36);c.fill();
  c.textAlign="center";c.font="600 30px "+F;["T2","T3","T4","T5","T6","T7","CN"].forEach((w,i)=>{c.fillStyle=i==6?"#c0392b":"#7a6347";c.fillText(w,pad0+cw*i+cw/2,top+50)});
  for(let dd=1;dd<=days;dd++){
@@ -651,7 +660,7 @@ async function drawWallpaper(){
  if(ME.date){const me=menh(ME.date,ME.gender);
  c.fillStyle="rgba(0,0,0,.22)";rr(c,pad0-10,by-50,W-2*pad0+20,96,28);c.fill();
  c.fillStyle="#f2b632";c.font="800 40px "+F;c.fillText(me.na,70,by+10);
- c.fillStyle="#fff";c.font="500 32px "+F;c.textAlign="right";c.fillText("Mệnh "+me.el+" · tuổi "+me.giap,W-70,by+8);c.textAlign="left";
+ c.fillStyle="#fff";c.font="500 32px "+F;c.textAlign="right";c.fillText("Cung "+zodiac(me.d)+" · tuổi "+me.giap,W-70,by+8);c.textAlign="left";
  by+=100;}else by-=20;
  const maxLines=Math.max(0,INT((2290-by)/52));
  list.slice(0,maxLines).forEach(([dd,t,col],k)=>{const yy=by+k*52;c.fillStyle=col;c.beginPath();c.arc(82,yy-12,10,0,PI*2);c.fill();c.fillStyle="#fff";c.font="700 34px "+F;c.fillText(pad(dd)+"/"+pad(m+1),106,yy);c.font="500 34px "+F;let tt=t;while(c.measureText(tt).width>W-330&&tt.length>4)tt=tt.slice(0,-2);c.fillText(tt+(tt!=t?"…":""),236,yy)});
