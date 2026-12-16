@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Hình nền hôm nay</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#222;font-family:"Be Vietnam Pro",sans-serif}canvas{width:100%;max-width:430px;display:block;margin:auto}</style></head>
+<body><canvas id="cv"></canvas>
+<script>
+{
+/* ===== Âm lịch (thuật toán Hồ Ngọc Đức, múi giờ +7) ===== */
+const INT=Math.floor,PI=Math.PI,TZ=7;
+function jdFromDate(dd,mm,yy){const a=INT((14-mm)/12),y=yy+4800-a,m=mm+12*a-3;let jd=dd+INT((153*m+2)/5)+365*y+INT(y/4)-INT(y/100)+INT(y/400)-32045;if(jd<2299161)jd=dd+INT((153*m+2)/5)+365*y+INT(y/4)-32083;return jd}
+function jdToDate(jd){let a,b,c;if(jd>2299160){a=jd+32044;b=INT((4*a+3)/146097);c=a-INT((b*146097)/4)}else{b=0;c=jd+32082}const d=INT((4*c+3)/1461),e=c-INT((1461*d)/4),m=INT((5*e+2)/153);return[e-INT((153*m+2)/5)+1,m+3-12*INT(m/10),b*100+d-4800+INT(m/10)]}
+function newMoon(k){const T=k/1236.85,T2=T*T,T3=T2*T,dr=PI/180;let Jd1=2415020.75933+29.53058868*k+0.0001178*T2-0.000000155*T3;Jd1+=0.00033*Math.sin((166.56+132.87*T-0.009173*T2)*dr);const M=359.2242+29.10535608*k-0.0000333*T2-0.00000347*T3,Mpr=306.0253+385.81691806*k+0.0107306*T2+0.00001236*T3,F=21.2964+390.67050646*k-0.0016528*T2-0.00000239*T3;let C1=(0.1734-0.000393*T)*Math.sin(M*dr)+0.0021*Math.sin(2*dr*M);C1-=0.4068*Math.sin(Mpr*dr)+0.0161*Math.sin(dr*2*Mpr);C1-=0.0004*Math.sin(dr*3*Mpr);C1+=0.0104*Math.sin(dr*2*F)-0.0051*Math.sin(dr*(M+Mpr));C1-=0.0074*Math.sin(dr*(M-Mpr))+0.0004*Math.sin(dr*(2*F+M));C1-=0.0004*Math.sin(dr*(2*F-M))-0.0006*Math.sin(dr*(2*F+Mpr));C1+=0.0010*Math.sin(dr*(2*F-Mpr))+0.0005*Math.sin(dr*(2*Mpr+M));const dt=T<-11?0.001+0.000839*T+0.0002261*T2-0.00000845*T3-0.000000081*T*T3:-0.000278+0.000265*T+0.000262*T2;return Jd1+C1-dt}
+function sunLong(jdn){const T=(jdn-2451545.0)/36525,T2=T*T,dr=PI/180,M=357.52910+35999.05030*T-0.0001559*T2-0.00000048*T*T2,L0=280.46645+36000.76983*T+0.0003032*T2;let DL=(1.914600-0.004817*T-0.000014*T2)*Math.sin(dr*M);DL+=(0.019993-0.000101*T)*Math.sin(dr*2*M)+0.000290*Math.sin(dr*3*M);let L=(L0+DL)*dr;L=L-PI*2*INT(L/(PI*2));return L}
+const getSL=(d)=>INT(sunLong(d-0.5-TZ/24)/PI*6);
+const getNM=(k)=>INT(newMoon(k)+0.5+TZ/24);
+function m11(yy){const off=jdFromDate(31,12,yy)-2415021,k=INT(off/29.530588853);let nm=getNM(k);if(getSL(nm)>=9)nm=getNM(k-1);return nm}
+function leapOff(a11){const k=INT((a11-2415021.076998695)/29.530588853+0.5);let last=0,i=1,arc=getSL(getNM(k+i));do{last=arc;i++;arc=getSL(getNM(k+i))}while(arc!=last&&i<14);return i-1}
+function s2l(dd,mm,yy){const dn=jdFromDate(dd,mm,yy),k=INT((dn-2415021.076998695)/29.530588853);let ms=getNM(k+1);if(ms>dn)ms=getNM(k);let a11=m11(yy),b11=a11,ly;if(a11>=ms){ly=yy;a11=m11(yy-1)}else{ly=yy+1;b11=m11(yy+1)}const ld=dn-ms+1,diff=INT((ms-a11)/29);let leap=0,lm=diff+11;if(b11-a11>365){const lo=leapOff(a11);if(diff>=lo){lm=diff+10;if(diff==lo)leap=1}}if(lm>12)lm-=12;if(lm>=11&&diff<4)ly-=1;return[ld,lm,ly,leap]}
+function l2s(ld,lm,ly,leap){let a11,b11;if(lm<11){a11=m11(ly-1);b11=m11(ly)}else{a11=m11(ly);b11=m11(ly+1)}const k=INT(0.5+(a11-2415021.076998695)/29.530588853);let off=lm-11;if(off<0)off+=12;if(b11-a11>365){const lo=leapOff(a11);let lpm=lo-2;if(lpm<0)lpm+=12;if(leap&&lm!=lpm)return null;if(leap||off>=lo)off+=1}return jdToDate(getNM(k+off)+ld-1)}
+const CAN=["Giáp","Ất","Bính","Đinh","Mậu","Kỷ","Canh","Tân","Nhâm","Quý"],CHI=["Tý","Sửu","Dần","Mão","Thìn","Tỵ","Ngọ","Mùi","Thân","Dậu","Tuất","Hợi"];
+const yearCC=y=>CAN[(y+6)%10]+" "+CHI[(y+8)%12];
+const dayCC=(d,m,y)=>{const jd=jdFromDate(d,m,y);return CAN[(jd+9)%10]+" "+CHI[(jd+1)%12]};
+const monthCC=(lm,ly)=>CAN[(ly*12+lm+3)%10]+" "+CHI[(lm+1)%12];
+/* lunar -> Date, falling back to day 29 when month has no 30th */
+function lunarToDate(ld,lm,ly){let r=l2s(ld,lm,ly,0);if(r&&ld==30){const back=s2l(r[0],r[1],r[2]);if(back[1]!=lm)r=l2s(29,lm,ly,0)}return r?new Date(r[2],r[1]-1,r[0]):null}
+
+const pad=n=>String(n).padStart(2,"0");
+const DOW=["Chủ nhật","Thứ hai","Thứ ba","Thứ tư","Thứ năm","Thứ sáu","Thứ bảy"];
+const HOLI_S={"1-1":"Tết Dương lịch","14-2":"Lễ Tình nhân","8-3":"Quốc tế Phụ nữ","30-4":"Giải phóng miền Nam","1-5":"Quốc tế Lao động","1-6":"Quốc tế Thiếu nhi","2-9":"Quốc khánh","20-10":"Phụ nữ Việt Nam","20-11":"Nhà giáo Việt Nam","24-12":"Lễ Giáng sinh"};
+const HOLI_L={"1-1":"Tết Nguyên đán","2-1":"Mùng 2 Tết","3-1":"Mùng 3 Tết","15-1":"Rằm tháng Giêng","10-3":"Giỗ Tổ Hùng Vương","15-4":"Lễ Phật đản","5-5":"Tết Đoan ngọ","15-7":"Vu Lan","15-8":"Tết Trung thu","23-12":"Ông Công ông Táo"};
+function holidays(d){const s=HOLI_S[d.getDate()+"-"+(d.getMonth()+1)],l=s2l(d.getDate(),d.getMonth()+1,d.getFullYear()),h=[];if(s)h.push(s);const lh=!l[3]&&HOLI_L[l[0]+"-"+l[1]];if(lh)h.push(lh);return h}
+const WCODE={0:"Trời quang",1:"Ít mây",2:"Có mây",3:"Nhiều mây",45:"Sương mù",48:"Sương mù",51:"Mưa phùn nhẹ",53:"Mưa phùn",55:"Mưa phùn dày",56:"Mưa phùn lạnh",57:"Mưa phùn lạnh",61:"Mưa nhỏ",63:"Mưa vừa",65:"Mưa to",66:"Mưa lạnh",67:"Mưa lạnh",71:"Tuyết nhẹ",73:"Tuyết",75:"Tuyết dày",77:"Tuyết",80:"Mưa rào nhẹ",81:"Mưa rào",82:"Mưa rào rất to",85:"Tuyết",86:"Tuyết",95:"Dông",96:"Dông, mưa đá",99:"Dông, mưa đá"};
+function wcat(c){return c<=1?"sun":c==2?"part":c==3?"cloud":c<=48?"fog":c>=95?"storm":(c>=71&&c<=77)||c>=85?"cloud":"rain"}
+function ico(c,day=1){const k=wcat(c),sun=day?'<circle cx="24" cy="24" r="9" fill="#f2b632"/><g stroke="#f2b632" stroke-width="3" stroke-linecap="round">'+[0,45,90,135,180,225,270,315].map(a=>{const r=a*PI/180;return'<line x1="'+(24+14*Math.cos(r))+'" y1="'+(24+14*Math.sin(r))+'" x2="'+(24+19*Math.cos(r))+'" y2="'+(24+19*Math.sin(r))+'"/>'}).join("")+"</g>":'<path d="M30 10a14 14 0 1 0 10 22 11 11 0 0 1-10-22z" fill="#e8c46a"/>';
+ const cl=(x,y,f)=>'<path d="M'+(x+6)+" "+(y+14)+"h22a7 7 0 0 0 0-14 10 10 0 0 0-19-2 7 7 0 0 0-3 16z\" fill=\""+f+'"/>';
+ let g=k=="sun"?sun:k=="part"?'<g transform="translate(8,-4) scale(.8)">'+sun+"</g>"+cl(6,22,"#d9d4cc"):k=="cloud"?cl(6,14,"#b9b3aa"):k=="fog"?cl(6,8,"#c9c4bb")+'<g stroke="#a9a39a" stroke-width="3" stroke-linecap="round"><line x1="8" y1="32" x2="40" y2="32"/><line x1="12" y1="39" x2="36" y2="39"/></g>':k=="storm"?cl(6,6,"#8d8a86")+'<path d="M24 26l-6 10h6l-3 9 9-13h-6l3-6z" fill="#f2b632"/>':cl(6,6,"#a7b3c2")+'<g stroke="#2f6fd0" stroke-width="3" stroke-linecap="round"><line x1="16" y1="28" x2="13" y2="36"/><line x1="25" y1="28" x2="22" y2="36"/><line x1="34" y1="28" x2="31" y2="36"/></g>';
+ return '<svg viewBox="0 0 48 48" aria-hidden="true">'+g+"</svg>"}
+function rr(c,x,y,w,h,r){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)}
+const svgImg=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s.replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" '))});
+async function getCfg(){const q=new URLSearchParams(location.search);if(q.get("lat"))return{name:q.get("name")||"",lat:+q.get("lat"),lon:+q.get("lon")};try{return await (await fetch("wallpaper/config.json")).json()}catch(e){return{name:"TP. Hồ Chí Minh",lat:10.7769,lon:106.7009}}}
+async function getWx(cfg){try{const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+cfg.lat+"&longitude="+cfg.lon+"&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FHo_Chi_Minh&forecast_days=4");if(!r.ok)throw 0;return await r.json()}catch(e){return null}}
+async function draw(){
+ const F="'Be Vietnam Pro',sans-serif";
+ try{await Promise.all(["400","500","600","800"].map(w=>document.fonts.load(w+" 40px 'Be Vietnam Pro'")))}catch(e){}
+ const cfg=await getCfg(),wx=await getWx(cfg);
+ const W=1170,K=1290/1170,H=Math.ceil(2796/K),cv=document.getElementById("cv");cv.width=1290;cv.height=2796;const c=cv.getContext("2d");c.scale(K,K);
+ const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,"#a8692c");g.addColorStop(.55,"#6e4219");g.addColorStop(1,"#3a220c");c.fillStyle=g;c.fillRect(0,0,W,H);
+ c.strokeStyle="rgba(242,182,50,.13)";c.lineWidth=3;for(let r=260;r<900;r+=90){c.beginPath();c.arc(W/2,560,r,0,PI*2);c.stroke()}
+ const n=new Date(),dd=n.getDate(),mm=n.getMonth()+1,yy=n.getFullYear(),l=s2l(dd,mm,yy),hol=holidays(n);
+ /* lunar headline */
+ let y=990;c.textAlign="left";
+ c.fillStyle="rgba(255,255,255,.85)";c.font="600 38px "+F;c.fillText("Âm lịch hôm nay",70,y);
+ c.fillStyle="#f2b632";c.font="800 104px "+F;c.fillText(l[0]+" tháng "+l[1]+(l[3]?" nhuận":""),70,y+108);
+ c.fillStyle="#fff";c.font="500 38px "+F;c.fillText("Ngày "+CAN[(jdFromDate(dd,mm,yy)+9)%10]+" "+CHI[(jdFromDate(dd,mm,yy)+1)%12]+" · năm "+CAN[(l[2]+6)%10]+" "+CHI[(l[2]+8)%12],70,y+166);
+ y+=200;
+ if(hol.length){c.fillStyle="#f2b632";c.font="700 38px "+F;c.fillText(hol.join(" · "),70,y+10);y+=56}
+ /* weather card */
+ if(wx){
+  y+=10;c.fillStyle="rgba(0,0,0,.25)";rr(c,40,y,W-80,250,36);c.fill();
+  const im=await svgImg(ico(wx.current.weather_code,wx.current.is_day));if(im)c.drawImage(im,70,y+40,130,130);
+  c.fillStyle="#fff";c.font="800 104px "+F;c.fillText(Math.round(wx.current.temperature_2m)+"°",215,y+140);
+  c.font="600 34px "+F;c.fillStyle="#f2b632";c.fillText(cfg.name,70,y+215);
+  c.fillStyle="rgba(255,255,255,.9)";c.font="500 32px "+F;c.fillText((WCODE[wx.current.weather_code]||"")+" · "+Math.round(wx.daily.temperature_2m_min[0])+"°–"+Math.round(wx.daily.temperature_2m_max[0])+"° · mưa "+(wx.daily.precipitation_probability_max[0]??0)+"%",420,y+215);
+  for(let i=1;i<4;i++){const x=460+(i-1)*215,dt=new Date(wx.daily.time[i]+"T00:00");c.textAlign="center";c.fillStyle="rgba(255,255,255,.85)";c.font="600 30px "+F;c.fillText(["CN","T2","T3","T4","T5","T6","T7"][dt.getDay()],x+75,y+50);
+   const di=await svgImg(ico(wx.daily.weather_code[i]));if(di)c.drawImage(di,x+42,y+58,66,66);
+   c.fillStyle="#fff";c.font="700 30px "+F;c.fillText(Math.round(wx.daily.temperature_2m_max[i])+"°/"+Math.round(wx.daily.temperature_2m_min[i])+"°",x+75,y+160);c.textAlign="left"}
+  y+=290;
+ } else y+=20;
+ /* month calendar */
+ const first=new Date(yy,mm-1,1),shift=(first.getDay()+6)%7,days=new Date(yy,mm,0).getDate(),rows=Math.ceil((shift+days)/7),pad0=40,cw=(W-2*pad0)/7,ch=Math.min(112,(2250-y-150)/rows);
+ c.fillStyle="#fdf7ea";rr(c,pad0-10,y,W-2*pad0+20,80+rows*ch+20,36);c.fill();
+ c.textAlign="left";c.fillStyle="#7c4a1e";c.font="800 38px "+F;c.fillText("Tháng "+mm+" · "+yy,70,y+52);
+ c.textAlign="center";c.font="600 26px "+F;["T2","T3","T4","T5","T6","T7","CN"].forEach((w,i)=>{c.fillStyle=i==6?"#c0392b":"#7a6347";c.fillText(w,pad0+cw*i+cw/2,y+92)});
+ const top=y+100;
+ for(let d=1;d<=days;d++){const dt=new Date(yy,mm-1,d),idx=shift+d-1,cx=pad0+cw*(idx%7)+cw/2,cy=top+INT(idx/7)*ch,ld=s2l(d,mm,yy),h=holidays(dt),today=d==dd;
+  if(today){c.fillStyle="#7c4a1e";rr(c,cx-cw/2+8,cy+2,cw-16,ch-6,22);c.fill()}else if(h.length){c.fillStyle="#f6dcc4";rr(c,cx-cw/2+8,cy+2,cw-16,ch-6,22);c.fill()}
+  c.fillStyle=today?"#fff":dt.getDay()==0||h.length?"#c0392b":"#2b1d0e";c.font="800 42px "+F;c.fillText(d,cx,cy+48);
+  c.fillStyle=today?"#f2b632":ld[0]==1||ld[0]==15?"#c0392b":"#8a7559";c.font="600 24px "+F;c.fillText(ld[0]==1?ld[0]+"/"+ld[1]:ld[0],cx,cy+80)}
+ y=top+rows*ch+60;
+ /* upcoming holidays */
+ c.textAlign="left";const up=[];for(let i=1;i<=45&&up.length<2;i++){const dt=new Date(yy,mm-1,dd+i);holidays(dt).forEach(h=>up.length<2&&up.push([dt,h]))}
+ up.forEach(([dt,h],k)=>{if(y+k*48>2290)return;c.fillStyle="#f2b632";c.beginPath();c.arc(82,y+k*48-11,9,0,PI*2);c.fill();c.fillStyle="#fff";c.font="700 32px "+F;c.fillText(pad(dt.getDate())+"/"+pad(dt.getMonth()+1),104,y+k*48);c.font="500 32px "+F;c.fillText(h,220,y+k*48)});
+ window.__png=cv.toDataURL("image/png");window.__done=true;
+}
+draw();
+}
+</script></body></html>
